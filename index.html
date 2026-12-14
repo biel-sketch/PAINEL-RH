@@ -2026,7 +2026,7 @@
     {user:'marilia', email:'dp.3@loginserv.com.br', name:'Marilia', role:'dp'},
     {user:'elaine silva', email:'rh@loginserv.com.br', name:'Elaine Silva', role:'analista'},
     {user:'giovana', email:'rh.2@loginserv.com.br', name:'Giovana', role:'analista'},
-    {user:'marcella', email:'rh.1@loginserv.com.br', name:'Marcella', role:'assistente'},
+    {user:'marcela', email:'rh.1@loginserv.com.br', name:'Marcela', role:'assistente'},
     {user:'leonardo', email:'dp.2@loginserv.com.br', name:'Leonardo', role:'dp'},
     {user:'renata', email:'rh.3@loginserv.com.br', name:'Renata', role:'assistente'},
     {user:'comercial', email:'comercial@loginserv.com.br', name:'Comercial', role:'comercial'},
@@ -2191,7 +2191,7 @@
   function openEditVagaModal(idx){
     var v = vagasData[idx];
     if(!v) return;
-    editVagaKey = vagaKey(v);
+    editVagaKey = vagaId(v);
     document.getElementById('ev-subtitle').textContent = v.cargo+' — '+v.cliente;
     document.getElementById('ev-cidade').value = v.cidade || '';
     document.getElementById('ev-qtd').value = v.qtd;
@@ -2220,7 +2220,7 @@
     var novaUrgente = document.getElementById('ev-urgente').checked;
 
     safeDeleteAndSync(function(){
-      var idx2 = vagasData.findIndex(function(x){ return vagaKey(x) === alvoKey; });
+      var idx2 = vagasData.findIndex(function(x){ return vagaId(x) === alvoKey; });
       if(idx2 === -1) return;
       var v2 = vagasData[idx2];
       var wasUrgente = !!v2.urgente;
@@ -2592,12 +2592,12 @@
       delVagaBtn2.addEventListener('click', function(e){
         e.stopPropagation();
         if(!canEditVaga) return;
-        var alvoKey = vagaKey(v);
+        var alvoKey = vagaId(v);
         var alvoLabel = v.cargo+' ('+v.cliente+')';
         var confirmed = window.confirm('Excluir a vaga "'+alvoLabel+'"? Isso remove o registro da vaga (histórico e contratados inclusos). Ação irreversível.');
         if(!confirmed) return;
         safeDeleteAndSync(function(){
-          var idx2 = vagasData.findIndex(function(x){ return vagaKey(x) === alvoKey; });
+          var idx2 = vagasData.findIndex(function(x){ return vagaId(x) === alvoKey; });
           if(idx2 !== -1) vagasData.splice(idx2, 1);
           markDeleted('vagas', alvoKey);
           logAudit('Excluiu a vaga "'+alvoLabel+'"');
@@ -3185,7 +3185,9 @@
     var turno = document.getElementById('nv-turno').value;
     var obs = document.getElementById('nv-obs').value.trim();
 
-    vagasData.push({cliente:cliente, cargo:cargo, cidade:cidade, qtd:qtd, turno:turno, obs:obs, urgente:false, createdAt:new Date().toISOString(), history:[{ts:new Date().toISOString(), acao:'Vaga cadastrada'}], hired:[]});
+    var novaVagaId = genRecordId('vaga');
+    addVagaPend(novaVagaId);
+    vagasData.push({id:novaVagaId, cliente:cliente, cargo:cargo, cidade:cidade, qtd:qtd, turno:turno, obs:obs, urgente:false, createdAt:new Date().toISOString(), history:[{ts:new Date().toISOString(), acao:'Vaga cadastrada'}], hired:[]});
     renderVagas();
     logAudit('Cadastrou a vaga de '+cargo+' ('+cliente+' - '+cidade+', '+qtd+' vaga(s))');
     syncAfterChange();
@@ -4075,6 +4077,7 @@
     talentBankData = [];
     retornoData = [];
     custosExameData = [];
+    vagasResetAt = Date.now(); setVagasPend([]);
     deletedIds.vagas = []; deletedIds.interviews = []; deletedIds.candidates = [];
     deletedIds.reprovados = []; deletedIds.talentBank = []; deletedIds.retorno = []; deletedIds.hiredPeople = []; deletedIds.custos = [];
     renderAllViews();
@@ -4124,6 +4127,7 @@
     custosExameData = [];
     auditLog = [];
     interviewCounter = 0;
+    vagasResetAt = Date.now(); setVagasPend([]);
     deletedIds = {interviews:[], vagas:[], candidates:[], reprovados:[], talentBank:[], retorno:[], clientes:[], hiredPeople:[], custos:[]};
 
     renderAllViews();
@@ -6383,6 +6387,8 @@
   // dados do plano gratuito do Firebase, já que a maior parte das checagens periódicas não
   // encontra nenhuma mudança real.
   var lastKnownCloudTimestamp = 0;
+  // Momento do último "Zerar" feito por um administrador — vagas pendentes mais antigas que isso não são restauradas.
+  var vagasResetAt = 0;
 
   function genRecordId(prefix){
     return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -6403,7 +6409,8 @@
       auditLog: auditLog,
       cargosPretendidos: CARGOS_PRETENDIDOS,
       interviewCounter: interviewCounter,
-      deletedIds: deletedIds
+      deletedIds: deletedIds,
+      vagasResetAt: vagasResetAt
     };
   }
 
@@ -6419,7 +6426,7 @@
 
   function normalizeVagasData(arr){
     return (arr||[]).map(function(v){
-      return Object.assign({}, v, {
+      var nv = Object.assign({}, v, {
         cliente: v.cliente || '',
         cargo: v.cargo || '',
         cidade: v.cidade || '',
@@ -6427,6 +6434,8 @@
         hired: Array.isArray(v.hired) ? v.hired : [],
         history: Array.isArray(v.history) ? v.history : []
       });
+      if(!nv.id) nv.id = 'leg|'+nv.cliente+'|'+nv.cargo+'|'+nv.cidade;
+      return nv;
     });
   }
 
@@ -6474,6 +6483,7 @@
 
   function applyAppState(s){
     if(!s) return;
+    var vagasAntes = vagasData;
     if(s.vagasData) vagasData = normalizeVagasData(s.vagasData);
     if(s.clientesData) clientesData = normalizeClientesData(s.clientesData);
     if(s.candidatesData) candidatesData = normalizeCandidatesData(s.candidatesData);
@@ -6498,7 +6508,56 @@
     }
     if(typeof s.interviewCounter === 'number') interviewCounter = Math.max(interviewCounter, s.interviewCounter);
     if(s.deletedIds) deletedIds = mergeDeletedIds(deletedIds, s.deletedIds);
+    if(typeof s.vagasResetAt === 'number') vagasResetAt = Math.max(vagasResetAt, s.vagasResetAt);
+    if(s.vagasData) reconciliarVagasAoAplicar(vagasAntes);
+    migrarNomeEntrevistador();
     renderAuditLog();
+  }
+
+  // Ao substituir a lista de vagas pelo que veio da nuvem, NÃO podemos perder (a) vagas que o usuário
+  // acabou de cadastrar enquanto a sincronização estava em andamento nem (b) trazer de volta vagas que
+  // ele acabou de excluir. Sem isso, a resposta da nuvem "apagava" o que foi feito nesse intervalo.
+  function reconciliarVagasAoAplicar(vagasAntes){
+    var tomb = {};
+    (deletedIds.vagas || []).forEach(function(k){ tomb[k] = true; });
+    vagasData = vagasData.filter(function(v){ return !tomb[vagaId(v)]; });
+    var presentes = {};
+    vagasData.forEach(function(v){ presentes[vagaId(v)] = true; });
+    var pend = {};
+    getVagasPend().forEach(function(e){ if(e.ts >= vagasResetAt) pend[e.id] = true; });
+    (vagasAntes || []).forEach(function(v){
+      var id = vagaId(v);
+      if(pend[id] && !presentes[id] && !tomb[id]){ vagasData.push(v); presentes[id] = true; }
+    });
+  }
+  // true se o estado local tem algo (vaga nova ou exclusão) que a nuvem ainda não tem.
+  function localTemAlgoQueNuvemNaoTem(estadoNuvem){
+    estadoNuvem = estadoNuvem || {};
+    var naNuvem = {};
+    (estadoNuvem.vagasData || []).forEach(function(v){ if(v) naNuvem[vagaId(v)] = true; });
+    var tombNuvem = {};
+    ((estadoNuvem.deletedIds && estadoNuvem.deletedIds.vagas) || []).forEach(function(k){ tombNuvem[k] = true; });
+    var resetAt = Math.max(estadoNuvem.vagasResetAt || 0, vagasResetAt || 0);
+    var tombLocal = {};
+    (deletedIds.vagas || []).forEach(function(k){ tombLocal[k] = true; });
+    var pend = getVagasPend();
+    for(var i = 0; i < pend.length; i++){
+      var e = pend[i];
+      if(e.ts < resetAt || tombLocal[e.id] || naNuvem[e.id]) continue;
+      if(vagasData.some(function(v){ return vagaId(v) === e.id; })) return true;
+    }
+    // exclusões que fizemos e a nuvem não registrou (só vale se a vaga ainda está lá)
+    for(var id in tombLocal){
+      if(naNuvem[id] && !tombNuvem[id]) return true;
+    }
+    return false;
+  }
+
+  // Troca de nome de recrutadora: Daniela -> Giovana (também nos registros já existentes).
+  function migrarNomeEntrevistador(){
+    function trocar(o){ if(o && typeof o === 'object'){ if(o.entrevistador === 'Daniela') o.entrevistador = 'Giovana'; if(o.who === 'Daniela') o.who = 'Giovana'; } }
+    [interviewsData, interviewsHistoryData, reprovadosData, talentBankData, retornoData, auditLog].forEach(function(arr){ (arr||[]).forEach(trocar); });
+    Object.keys(candidatesData||{}).forEach(function(id){ trocar(candidatesData[id]); });
   }
 
   function saveLocalCache(state){
@@ -6541,7 +6600,7 @@
   // Sempre que gravamos o estado inteiro na nuvem, carimbamos com a hora atual e guardamos
   // esse valor localmente — assim, da próxima vez, a checagem leve sabe que já está em dia.
   function stampAndPut(state){
-    var ts = Date.now();
+    var ts = Date.now() + Math.random();   // fração aleatória: dois salvamentos no mesmo milissegundo não geram carimbos iguais
     state._meta = {lastUpdated: ts};
     return cloudPut(state).then(function(){
       lastKnownCloudTimestamp = ts;
@@ -6561,13 +6620,57 @@
   }
 
   function vagaKey(v){ return v.cliente+'|'+v.cargo+'|'+v.cidade; }
+  // Identificador ÚNICO e estável de cada vaga. Antes a vaga era identificada só por
+  // cliente|cargo|cidade — então (a) editar a cidade criava um "duplicado fantasma", (b) duas vagas
+  // iguais viravam uma só no merge e (c) excluir uma vaga bloqueava PARA SEMPRE qualquer vaga nova
+  // com o mesmo cliente/cargo/cidade (ela sumia na próxima sincronização, só pra alguns usuários).
+  // Vagas antigas (sem id) ganham um id determinístico, igual em todos os navegadores.
+  function vagaId(v){ return v.id || ('leg|'+vagaKey(v)); }
+
+  // Vagas criadas neste navegador que ainda não vimos confirmadas na nuvem. Se outro usuário
+  // sobrescrever o banco com uma cópia antiga (gravação simultânea), a vaga some da nuvem — esse
+  // registro permite restaurá-la automaticamente na próxima sincronização.
+  var VAGAS_PEND_KEY = 'painelrh_vagas_pendentes_v1';
+  var VAGAS_PEND_TTL = 10*60*1000;   // janela em que uma gravação simultânea pode ter sobrescrito a vaga
+  function getVagasPend(){
+    try{
+      var arr = JSON.parse(localStorage.getItem(VAGAS_PEND_KEY) || '[]');
+      var agora = Date.now();
+      return (Array.isArray(arr) ? arr : []).filter(function(e){ return e && e.id && (agora - e.ts) < VAGAS_PEND_TTL; });
+    }catch(e){ return []; }
+  }
+  function temVagasPendentes(){ return getVagasPend().length > 0; }
+  function setVagasPend(arr){ try{ localStorage.setItem(VAGAS_PEND_KEY, JSON.stringify(arr)); }catch(e){} }
+  function addVagaPend(id){
+    var arr = getVagasPend().filter(function(e){ return e.id !== id; });
+    arr.push({id:id, ts:Date.now()});
+    setVagasPend(arr);
+  }
+  // Retorna as vagas locais que deveriam estar na nuvem mas não estão (e não foram excluídas de propósito).
+  function vagasPerdidasNaNuvem(cloud){
+    var pend = getVagasPend();
+    if(!pend.length) return [];
+    var naNuvem = {};
+    ((cloud && cloud.vagasData) || []).forEach(function(v){ if(v) naNuvem[vagaId(v)] = true; });
+    var tomb = {};
+    (((cloud && cloud.deletedIds && cloud.deletedIds.vagas) || []).concat(deletedIds.vagas || [])).forEach(function(k){ tomb[k] = true; });
+    var resetAt = Math.max((cloud && cloud.vagasResetAt) || 0, vagasResetAt || 0);
+    var perdidas = [];
+    pend.forEach(function(e){
+      if(naNuvem[e.id] || tomb[e.id] || e.ts < resetAt) return;
+      var local = vagasData.find(function(v){ return vagaId(v) === e.id; });
+      if(local) perdidas.push(JSON.parse(JSON.stringify(local)));
+    });
+    return perdidas;
+  }
+
   function mergeVagas(cloudArr, localArr, hiredDelSet){
     var hiredDel = {};
     (hiredDelSet||[]).forEach(function(k){ hiredDel[k] = true; });
     var map = {};
-    (localArr||[]).forEach(function(v){ map[vagaKey(v)] = JSON.parse(JSON.stringify(v)); });
+    (localArr||[]).forEach(function(v){ map[vagaId(v)] = JSON.parse(JSON.stringify(v)); });
     (cloudArr||[]).forEach(function(v){
-      var k = vagaKey(v);
+      var k = vagaId(v);
       if(map[k]){
         var hiredMap = {};
         (map[k].hired||[]).forEach(function(h){ hiredMap[h.name] = h; });
@@ -6586,7 +6689,8 @@
       }
     });
     Object.keys(map).forEach(function(k){
-      map[k].hired = (map[k].hired||[]).filter(function(h){ return !hiredDel[k+'|'+h.name]; });
+      var vk = vagaKey(map[k]);
+      map[k].hired = (map[k].hired||[]).filter(function(h){ return !hiredDel[vk+'|'+h.name]; });
     });
     return Object.keys(map).map(function(k){ return map[k]; });
   }
@@ -6606,7 +6710,7 @@
     (mergedDel.candidates||[]).forEach(function(id){ delete candidatesMerged[id]; });
 
     return {
-      vagasData: filterTombstoned(mergeVagas(cloud.vagasData, local.vagasData, mergedDel.hiredPeople), mergedDel.vagas, vagaKey),
+      vagasData: filterTombstoned(mergeVagas(cloud.vagasData, local.vagasData, mergedDel.hiredPeople), mergedDel.vagas, vagaId),
       clientesData: filterTombstoned(mergeClientes(cloud.clientesData, local.clientesData), mergedDel.clientes, function(c){ return c.nome.toLowerCase(); }),
       candidatesData: candidatesMerged,
       interviewsData: filterTombstoned(mergeArraysByKey(cloud.interviewsData, local.interviewsData, function(i){ return i.id; }), mergedDel.interviews, function(i){ return i.id; }),
@@ -6619,7 +6723,8 @@
       auditLog: mergeArraysByKey(cloud.auditLog, local.auditLog, function(i){ return i.id; }),
       cargosPretendidos: mergeCargos(cloud.cargosPretendidos, local.cargosPretendidos),
       interviewCounter: Math.max(cloud.interviewCounter||0, local.interviewCounter||0),
-      deletedIds: mergedDel
+      deletedIds: mergedDel,
+      vagasResetAt: Math.max(cloud.vagasResetAt||0, local.vagasResetAt||0)
     };
   }
 
@@ -6674,6 +6779,9 @@
     function fazerFetchCompleto(){
       setSyncIndicator('syncing', 'Sincronizando...');
       return cloudGet().then(function(cloud){
+        cloud = cloud || {};
+        // Vagas que este navegador criou e que sumiram da nuvem (gravação simultânea de outro usuário)
+        var reenviar = localTemAlgoQueNuvemNaoTem(cloud);
         applyAppState(cloud);
         renderAllViews();
         saveLocalCache(collectAppState());
@@ -6681,11 +6789,16 @@
         lastKnownCloudTimestamp = (cloud._meta && cloud._meta.lastUpdated) || Date.now();
         setSyncIndicator('ok', 'Sincronizado');
         cloudSyncBusy = false;
+        if(reenviar){
+          // Regrava na nuvem vagas/exclusões que tinham sido sobrescritas por outro usuário
+          markPendingChanges();
+          return pushToCloud();
+        }
       });
     }
 
     return cloudGetTimestamp().then(function(remoteTs){
-      if(remoteTs && remoteTs === lastKnownCloudTimestamp){
+      if(remoteTs && remoteTs === lastKnownCloudTimestamp && !temVagasPendentes()){
         // Nada mudou na nuvem desde a última vez — não precisa baixar tudo de novo. Mas ainda
         // checamos se o dia virou, pra seções que dependem só da data (não de dados na nuvem).
         verificarMudancaDeDia();
@@ -6714,7 +6827,7 @@
         return stampAndPut(merged).then(function(){
           applyAppState(merged);
           renderAllViews();
-          clearPendingChanges();
+          concluirEnvio(merged);
           saveLocalCache(collectAppState());
           cloudLastSync = new Date();
           setSyncIndicator('ok', 'Sincronizado');
@@ -6728,7 +6841,7 @@
         return stampAndPut(local).then(function(){
           applyAppState(local);
           renderAllViews();
-          clearPendingChanges();
+          concluirEnvio(local);
           saveLocalCache(collectAppState());
           cloudLastSync = new Date();
           setSyncIndicator('ok', 'Sincronizado');
@@ -6741,6 +6854,17 @@
       saveLocalCache(local);
       setSyncIndicator('err', 'Alterações pendentes');
     });
+  }
+
+  // Após enviar: se o usuário criou/excluiu uma vaga ENQUANTO o envio estava em andamento, ela não
+  // estava no que foi enviado — mantém a pendência e envia de novo, em vez de dá-la como resolvida.
+  function concluirEnvio(enviado){
+    if(localTemAlgoQueNuvemNaoTem(enviado)){
+      markPendingChanges();
+      setTimeout(function(){ if(!cloudSyncBusy) pushToCloud(); }, 50);
+    } else {
+      clearPendingChanges();
+    }
   }
 
   function scheduleNextSync(){
