@@ -539,8 +539,10 @@
           <option value="assistente">Assistente de RH</option>
           <option value="analista">Analista de RH</option>
           <option value="supervisor">Supervisor de RH</option>
+          <option value="generalista">Generalista</option>
           <option value="dp">DP</option>
           <option value="comercial">Comercial</option>
+          <option value="diretor">Diretor</option>
           <option value="administrador">Administrador</option>
         </select>
       </div>
@@ -574,6 +576,11 @@
       <div class="nav-item" data-view="vagas">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         <span class="nav-label">Vagas abertas</span>
+      </div>
+      <div class="nav-item" data-view="solicitacoes" id="nav-solicitacoes">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nav-label">Solicitações</span>
+        <span class="pill amber nav-label" id="nav-sol-badge" style="display:none;margin-left:auto;padding:1px 8px;">0</span>
       </div>
       <div class="nav-item" data-view="vagas-fechadas">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -642,12 +649,35 @@
 
   <main class="main">
 
+    <div class="view" id="view-solicitacoes">
+      <div class="topbar">
+        <div class="page-title">Solicitações de vaga</div>
+        <button class="btn btn-primary" id="btn-nova-sol">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Nova solicitação
+        </button>
+      </div>
+      <div class="panel">
+        <div class="panel-head" style="flex-wrap:wrap;gap:10px;">
+          <div class="panel-title" id="sol-panel-title">Solicitações</div>
+          <div id="sol-filtros" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="sol-resumo" style="padding:0 20px 10px;color:var(--text-dim);font-size:12.5px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Data</th><th>Solicitante</th><th>Cliente</th><th>Cargo</th><th>Cidade</th><th>Qtd</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="sol-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="view" id="view-vagas">
       <div class="topbar">
         <div class="page-title">Vagas abertas</div>
         <button class="btn btn-primary" id="btn-nova-vaga">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-          Nova vaga
+          <span id="btn-nova-vaga-label">Nova vaga</span>
         </button>
       </div>
       <div class="stats" style="grid-template-columns:repeat(3,1fr);">
@@ -739,7 +769,7 @@
         </div>
         <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>Cliente</th><th>Cargo</th><th>Cidade</th><th>Qtd vagas</th><th>Fechadas</th><th>Faltantes</th><th>SLA (dias)</th><th>Alertas</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Cliente</th><th>Cargo</th><th>Cidade</th><th>Turno</th><th>Jornada</th><th>Salário</th><th>Assid.</th><th>Insal.</th><th>Qtd vagas</th><th>Fechadas</th><th>Faltantes</th><th>SLA (dias)</th><th>Alertas</th><th>Ações</th></tr></thead>
           <tbody id="vagas-tbody"></tbody>
         </table>
         </div>
@@ -1168,6 +1198,11 @@
       </div>
 
       <div class="panel" style="margin-top:14px;">
+        <div class="panel-head"><div class="panel-title">Detalhes das vagas em aberto</div></div>
+        <div id="ig-vagas-detalhe" style="padding:12px 18px;"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
         <div class="panel-head"><div class="panel-title">Produtividade por recrutador <span id="ig-produtividade-periodo-label" style="font-weight:400;color:var(--text-faint);font-size:12px;"></span></div></div>
         <div style="overflow-x:auto;">
         <table>
@@ -1217,7 +1252,7 @@
           <div class="data-grid">
             <button class="data-btn" id="btn-csv-candidatos">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-              CSV de candidatos
+              Excel de candidatos
             </button>
             <button class="data-btn" id="btn-pdf-relatorio">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
@@ -1237,7 +1272,7 @@
             </button>
             <button class="data-btn" id="btn-csv-comparecimento">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              Comparecimento CSV
+              Comparecimento Excel
             </button>
             <button class="data-btn" id="btn-backup-json">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -1562,6 +1597,48 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="sol-detail-overlay">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="sol-detail-title">Solicitação</div>
+        <div class="modal-sub" id="sol-detail-sub">—</div>
+      </div>
+      <button class="modal-close" id="sol-detail-close" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="sol-detail-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost btn-block" id="sol-detail-close2">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sol-motivo-overlay">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="sol-motivo-title">Motivo</div>
+        <div class="modal-sub" id="sol-motivo-sub">—</div>
+      </div>
+      <button class="modal-close" id="sol-motivo-close" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label for="sol-motivo-input">Descreva o motivo</label>
+        <textarea id="sol-motivo-input" style="min-height:100px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="sol-motivo-cancel" style="flex:1;">Voltar</button>
+      <button type="button" class="btn btn-primary" id="sol-motivo-confirm" style="flex:1;">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="desistencia-motivo-overlay">
   <div class="modal">
     <div class="modal-head">
@@ -1735,6 +1812,7 @@
       <button class="data-btn" id="vd-toggle-urgente" style="padding:6px 12px;"></button>
       <span id="vd-sla-badge"></span>
     </div>
+    <div class="modal-body" id="vd-info" style="padding-bottom:0;"></div>
     <div class="modal-body" id="vd-body"></div>
     <div class="modal-foot">
       <button class="btn btn-ghost btn-block" id="vd-close-2">Fechar</button>
@@ -1800,14 +1878,36 @@
             <input type="number" id="ev-qtd" min="1" required>
           </div>
         </div>
-        <div class="form-field">
-          <label for="ev-turno">Turno <span style="color:var(--text-faint);font-weight:400;">(opcional)</span></label>
-          <select id="ev-turno">
-            <option value="">Sem turno definido</option>
-            <option value="Turno A">Turno A</option>
-            <option value="Turno B">Turno B</option>
-            <option value="Turno C">Turno C</option>
-          </select>
+        <div id="ev-turno-atual" style="display:none;font-size:12px;color:var(--text-dim);margin-bottom:6px;"></div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="ev-turno-ini">Turno — entrada</label>
+            <input type="time" id="ev-turno-ini">
+          </div>
+          <div class="form-field">
+            <label for="ev-turno-fim">Turno — saída</label>
+            <input type="time" id="ev-turno-fim">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="ev-salario">Salário (R$)</label>
+            <input type="number" id="ev-salario" min="0.01" step="0.01" placeholder="Ex: 2150.00">
+          </div>
+          <div class="form-field">
+            <label for="ev-jornada">Jornada</label>
+            <input type="text" id="ev-jornada" maxlength="7" placeholder="SEG-SEX ou 12X36" autocomplete="off" style="text-transform:uppercase;">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="ev-assid">Assiduidade</label>
+            <select id="ev-assid"><option value="">Preencher depois</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+          </div>
+          <div class="form-field">
+            <label for="ev-insal">Insalubridade</label>
+            <select id="ev-insal"><option value="">Preencher depois</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+          </div>
         </div>
         <div class="form-field">
           <label for="ev-obs">Observação</label>
@@ -1841,6 +1941,7 @@
     </div>
     <form id="nv-form">
       <div class="modal-body">
+        <div id="nv-sol-info" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12.5px;color:var(--text-dim);"></div>
         <div class="form-row">
           <div class="form-field">
             <label for="nv-cliente">Cliente</label>
@@ -1870,22 +1971,54 @@
           </div>
         </div>
         <div class="form-field">
-          <label for="nv-turno">Turno <span style="color:var(--text-faint);font-weight:400;">(opcional)</span></label>
-          <select id="nv-turno">
-            <option value="">Sem turno definido</option>
-            <option value="Turno A">Turno A</option>
-            <option value="Turno B">Turno B</option>
-            <option value="Turno C">Turno C</option>
+          <label for="nv-tipo">Tipo de solicitação</label>
+          <select id="nv-tipo" required>
+            <option value="">Selecione...</option>
+            <option value="Substituição">Substituição</option>
+            <option value="Aumento de quadro">Aumento de quadro</option>
           </select>
         </div>
+        <div id="nv-subst-box" style="display:none;"></div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="nv-turno-ini">Turno — entrada</label>
+            <input type="time" id="nv-turno-ini" required>
+          </div>
+          <div class="form-field">
+            <label for="nv-turno-fim">Turno — saída</label>
+            <input type="time" id="nv-turno-fim" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="nv-salario">Salário (R$)</label>
+            <input type="number" id="nv-salario" min="0.01" step="0.01" placeholder="Ex: 2150.00" required>
+          </div>
+          <div class="form-field">
+            <label for="nv-jornada">Jornada</label>
+            <input type="text" id="nv-jornada" maxlength="7" placeholder="SEG-SEX ou 12X36" autocomplete="off" required style="text-transform:uppercase;">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="nv-assid">Assiduidade <span style="color:var(--text-faint);font-weight:400;">(pode incluir depois)</span></label>
+            <select id="nv-assid"><option value="">Preencher depois</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+          </div>
+          <div class="form-field">
+            <label for="nv-insal">Insalubridade <span style="color:var(--text-faint);font-weight:400;">(pode incluir depois)</span></label>
+            <select id="nv-insal"><option value="">Preencher depois</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+          </div>
+        </div>
         <div class="form-field">
-          <label for="nv-obs">Observação</label>
+          <label for="nv-obs">Observação <span style="color:var(--text-faint);font-weight:400;">(opcional)</span></label>
           <textarea id="nv-obs" placeholder="Alguma informação importante sobre essa vaga..." style="width:100%;min-height:70px;background:#0D1526;border:1px solid var(--line-strong);border-radius:8px;padding:9px 10px;color:var(--text);font-family:var(--font-body);font-size:13px;resize:vertical;"></textarea>
         </div>
       </div>
-      <div class="modal-foot">
+      <div class="modal-foot" style="flex-wrap:wrap;">
         <button type="button" class="btn btn-ghost" id="nv-cancel" style="flex:1;">Cancelar</button>
-        <button type="submit" class="btn btn-primary" id="nv-submit-btn" style="flex:1;">Cadastrar vaga</button>
+        <button type="button" class="btn btn-ghost" id="nv-devolver" style="flex:1;display:none;color:var(--amber);">Devolver para ajuste</button>
+        <button type="button" class="btn btn-ghost" id="nv-recusar" style="flex:1;display:none;color:var(--red);">Recusar</button>
+        <button type="submit" class="btn btn-primary" id="nv-submit-btn" style="flex:1;">Enviar solicitação</button>
       </div>
     </form>
   </div>
@@ -1989,14 +2122,16 @@
 
 <script>
   var rolePermissions = {
-    assistente: {label:'Assistente de RH', initials:'AS', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','contratacao'], editRetorno:true, editAdmin:false, verProdutividade:false},
-    analista: {label:'Analista de RH', initials:'AN', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','contratacao'], editRetorno:true, editAdmin:false, verProdutividade:false},
-    supervisor: {label:'Supervisor de RH', initials:'SU', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:false, verProdutividade:true},
-    dp: {label:'DP', initials:'DP', editCandidatos:false, editVagas:false, esteiraStages:['dp'], editRetorno:false, editAdmin:false, verProdutividade:false},
-    analista_dp: {label:'Analista DP', initials:'AP', editCandidatos:false, editVagas:false, esteiraStages:['dp'], editRetorno:false, editAdmin:false, verProdutividade:false},
-    comercial: {label:'Comercial', initials:'CO', editCandidatos:false, editVagas:true, esteiraStages:[], editRetorno:false, editAdmin:false, verProdutividade:false},
-    operacional: {label:'Operacional', initials:'OP', editCandidatos:false, editVagas:true, esteiraStages:[], editRetorno:false, editAdmin:false, verProdutividade:false},
-    administrador: {label:'Administrador', initials:'AD', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:true, verProdutividade:true}
+    assistente: {label:'Assistente de RH', initials:'AS', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','contratacao'], editRetorno:true, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    analista: {label:'Analista de RH', initials:'AN', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','contratacao'], editRetorno:true, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    supervisor: {label:'Supervisor de RH', initials:'SU', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:true},
+    generalista: {label:'Generalista', initials:'GE', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    dp: {label:'DP', initials:'DP', editCandidatos:false, editVagas:false, esteiraStages:['dp'], editRetorno:false, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    analista_dp: {label:'Analista DP', initials:'AP', editCandidatos:false, editVagas:false, esteiraStages:['dp'], editRetorno:false, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    comercial: {label:'Comercial', initials:'CO', editCandidatos:false, editVagas:true, esteiraStages:[], editRetorno:false, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    operacional: {label:'Operacional', initials:'OP', editCandidatos:false, editVagas:true, esteiraStages:[], editRetorno:false, editAdmin:false, editZerar:false, aprovaVagas:false, verProdutividade:false},
+    administrador: {label:'Administrador', initials:'AD', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:true, editZerar:true, aprovaVagas:true, verProdutividade:true},
+    diretor: {label:'Diretor', initials:'DI', editCandidatos:true, editVagas:true, esteiraStages:['aprovado','documentacao','exames','dp','contratacao'], editRetorno:true, editAdmin:true, editZerar:false, aprovaVagas:true, verProdutividade:true}
   };
 
   // Configuração do projeto Firebase (chave pública — segurança real vem das Regras do Firebase, não de escondê-la)
@@ -2013,10 +2148,44 @@
   firebase.initializeApp(firebaseConfig);
   var firebaseAuth = firebase.auth();
 
+  // ---------- Aviso de nova versão (mesma proteção do Painel DP) ----------
+  // Compara o build carregado com o index.html publicado. Quando mudou, mostra uma faixa para
+  // atualizar; se a pessoa ficar 5 min sem mexer em nada, a página recarrega sozinha — assim
+  // ninguém continua usando uma versão antiga (que poderia sobrescrever dados na nuvem).
+  // Ao publicar uma nova versão, TROQUE o valor de BUILD_CARREGADO (ex.: 2026-12-17-1).
+  (function(){
+    var BUILD_CARREGADO = '2026-12-16-3', ultimaAcao = Date.now(), avisado = false;
+    ['click','keydown','input'].forEach(function(ev){ document.addEventListener(ev, function(){ ultimaAcao = Date.now(); }, true); });
+    function mostrarFaixa(){
+      if(avisado) return; avisado = true;
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#f5a524;color:#2b1c00;padding:10px 16px;font:600 13px sans-serif;display:flex;gap:12px;align-items:center;justify-content:center;';
+      d.innerHTML = '<span>Nova versão do painel disponível.</span><button style="background:#2b1c00;color:#fff;border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:600;">Atualizar agora</button>';
+      d.querySelector('button').onclick = function(){ location.reload(); };
+      document.body.appendChild(d);
+      setInterval(function(){
+        // não recarrega enquanto houver alteração ainda não enviada à nuvem
+        var pendente = false;
+        try{ pendente = (typeof hasPendingChanges === 'function') && hasPendingChanges(); }catch(e){}
+        if(!pendente && Date.now() - ultimaAcao > 5 * 60 * 1000) location.reload();
+      }, 30000);
+    }
+    function verificar(){
+      if(avisado || location.protocol === 'file:') return;
+      fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.text() : ''; })
+        .then(function(t){ var m = t.match(/var BUILD_CARREGADO = '([^']+)'/); if(m && m[1] !== BUILD_CARREGADO) mostrarFaixa(); })
+        .catch(function(){});
+    }
+    setInterval(verificar, 2 * 60 * 1000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) verificar(); });
+  })();
+
   // Mapeamento de usuário (o que a pessoa digita) -> e-mail real no Firebase Auth, nome de exibição e perfil.
   // As SENHAS não ficam mais aqui — elas são validadas pelo próprio Firebase Authentication.
   var USER_ROLES = [
-    {user:'debora', email:'debora@loginserv.com.br', name:'Debora', role:'administrador'},
+    {user:'debora', email:'debora@loginserv.com.br', name:'Debora', role:'diretor'},
+    {user:'henrique', email:'henrique@loginserv.com.br', name:'Henrique', role:'diretor'},
     {user:'carol', email:'carol@loginserv.com.br', name:'Carol', role:'administrador'},
     {user:'gabriel', email:'gabriel@loginserv.com.br', name:'Gabriel', role:'administrador'},
     {user:'simone', email:'simone@loginserv.com.br', name:'Simone', role:'operacional'},
@@ -2026,7 +2195,7 @@
     {user:'marilia', email:'dp.3@loginserv.com.br', name:'Marilia', role:'dp'},
     {user:'elaine silva', email:'rh@loginserv.com.br', name:'Elaine Silva', role:'analista'},
     {user:'giovana', email:'rh.2@loginserv.com.br', name:'Giovana', role:'analista'},
-    {user:'marcela', email:'rh.1@loginserv.com.br', name:'Marcela', role:'assistente'},
+    {user:'marcela', email:'rh.1@loginserv.com.br', name:'Marcela', role:'generalista'},
     {user:'leonardo', email:'dp.2@loginserv.com.br', name:'Leonardo', role:'dp'},
     {user:'renata', email:'rh.3@loginserv.com.br', name:'Renata', role:'assistente'},
     {user:'comercial', email:'comercial@loginserv.com.br', name:'Comercial', role:'comercial'},
@@ -2049,7 +2218,7 @@
 
   function populateEntrevistadorSelects(){
     var entrevistadores = USER_ROLES
-      .filter(function(u){ return u.role === 'assistente' || u.role === 'analista'; })
+      .filter(function(u){ return u.role === 'assistente' || u.role === 'analista' || u.role === 'generalista'; })
       .map(function(u){ return u.name; })
       .sort();
     var optionsHtml = '<option value="">Selecione...</option>' +
@@ -2077,6 +2246,7 @@
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-shell').classList.add('visible');
 
+    solResetarAviso();
     applyRolePermissions();
     renderInterviews();
     renderRetorno();
@@ -2135,6 +2305,7 @@
   });
 
   document.getElementById('btn-logout').addEventListener('click', function(){
+    solResetarAviso();
     currentRole = null;
     stopCloudSync();
     firebaseAuth.signOut();
@@ -2153,9 +2324,19 @@
     var novaVagaBtn = document.getElementById('btn-nova-vaga');
     novaVagaBtn.disabled = !currentRole.editVagas;
     novaVagaBtn.title = currentRole.editVagas ? '' : 'Seu perfil não pode cadastrar vagas.';
+    document.getElementById('btn-nova-vaga-label').textContent = currentRole.aprovaVagas ? 'Nova vaga' : 'Solicitar vaga';
+    var novaSolBtn = document.getElementById('btn-nova-sol');
+    novaSolBtn.disabled = !currentRole.editVagas;
+    novaSolBtn.title = currentRole.editVagas ? '' : 'Seu perfil não pode solicitar vagas.';
+    // a aba Solicitações só aparece para quem solicita ou aprova
+    document.getElementById('nav-solicitacoes').style.display = (currentRole.editVagas || currentRole.aprovaVagas) ? '' : 'none';
 
     var adminOnlyIds = ['btn-sync-now','btn-arquivar-mes','btn-unlock-danger','danger-password','danger-confirm-text','btn-zerar-operacional','btn-unlock-danger-vagas','danger-vagas-password','danger-vagas-confirm-text','btn-zerar-vagas','btn-unlock-danger-all','danger-all-password','btn-zerar-tudo','danger-all-confirm-text'];
-    adminOnlyIds.forEach(function(id){ document.getElementById(id).disabled = !currentRole.editAdmin; });
+    adminOnlyIds.forEach(function(id){
+      // Os botões de "Zerar" exigem o perfil Administrador (Diretor não tem acesso); os demais exigem editAdmin.
+      var ehZerar = /danger|zerar/.test(id);
+      document.getElementById(id).disabled = !(ehZerar ? currentRole.editZerar : currentRole.editAdmin);
+    });
     document.getElementById('config-perm-note').style.display = currentRole.editAdmin ? 'none' : 'flex';
   }
 
@@ -2195,7 +2376,16 @@
     document.getElementById('ev-subtitle').textContent = v.cargo+' — '+v.cliente;
     document.getElementById('ev-cidade').value = v.cidade || '';
     document.getElementById('ev-qtd').value = v.qtd;
-    document.getElementById('ev-turno').value = v.turno || '';
+    var tEv = separarTurno(v.turno);
+    document.getElementById('ev-turno-ini').value = tEv ? tEv.ini : '';
+    document.getElementById('ev-turno-fim').value = tEv ? tEv.fim : '';
+    var aviso = document.getElementById('ev-turno-atual');
+    if(v.turno && !tEv){ aviso.textContent = 'Turno atual (formato antigo): ' + v.turno + ' — preencha entrada e saída para atualizar.'; aviso.style.display = 'block'; }
+    else { aviso.style.display = 'none'; }
+    document.getElementById('ev-salario').value = (typeof v.salario === 'number' && v.salario > 0) ? v.salario : '';
+    document.getElementById('ev-jornada').value = v.jornada || '';
+    document.getElementById('ev-assid').value = v.assiduidade || '';
+    document.getElementById('ev-insal').value = v.insalubridade || '';
     document.getElementById('ev-obs').value = v.obs || '';
     document.getElementById('ev-urgente').checked = !!v.urgente;
     document.getElementById('edit-vaga-overlay').classList.add('open');
@@ -2215,7 +2405,17 @@
     var alvoKey = editVagaKey;
     var novaCidade = document.getElementById('ev-cidade').value.trim();
     var novaQtd = parseInt(document.getElementById('ev-qtd').value, 10) || 1;
-    var novoTurno = document.getElementById('ev-turno').value;
+    var evIni = document.getElementById('ev-turno-ini').value;
+    var evFim = document.getElementById('ev-turno-fim').value;
+    var evSal = document.getElementById('ev-salario').value;
+    var evJor = normalizarJornada(document.getElementById('ev-jornada').value);
+    var evAss = document.getElementById('ev-assid').value;
+    var evIns = document.getElementById('ev-insal').value;
+    if((evIni && !evFim) || (!evIni && evFim)){ showToast('Preencha a entrada e a saída do turno (ou deixe os dois vazios).'); return; }
+    if(evIni && evIni === evFim){ showToast('A entrada e a saída do turno não podem ser iguais.'); return; }
+    if(evSal !== '' && !(parseFloat(evSal) > 0)){ showToast('Salário inválido (use um valor maior que zero).'); return; }
+    if(evJor && !jornadaValida(evJor)){ showToast(JORNADA_MSG); return; }
+    var novoTurno = (evIni && evFim) ? montarTurno(evIni, evFim) : null;
     var novaObs = document.getElementById('ev-obs').value.trim();
     var novaUrgente = document.getElementById('ev-urgente').checked;
 
@@ -2226,11 +2426,16 @@
       var wasUrgente = !!v2.urgente;
       v2.cidade = novaCidade;
       v2.qtd = novaQtd;
-      v2.turno = novoTurno;
+      var camposNovos = [];
+      if(novoTurno !== null && v2.turno !== novoTurno){ v2.turno = novoTurno; camposNovos.push('turno'); }
+      if(evSal !== ''){ var sv = Math.round(parseFloat(evSal) * 100) / 100; if(v2.salario !== sv){ v2.salario = sv; camposNovos.push('salário'); } }
+      if(evJor && v2.jornada !== evJor){ v2.jornada = evJor; camposNovos.push('jornada'); }
+      if(evAss && v2.assiduidade !== evAss){ v2.assiduidade = evAss; camposNovos.push('assiduidade'); }
+      if(evIns && v2.insalubridade !== evIns){ v2.insalubridade = evIns; camposNovos.push('insalubridade'); }
       v2.obs = novaObs;
       v2.urgente = novaUrgente;
       v2.history = v2.history || [];
-      v2.history.push({ts:new Date().toISOString(), acao:'Vaga editada'});
+      v2.history.push({ts:new Date().toISOString(), acao:'Vaga editada' + (camposNovos.length ? ' (' + camposNovos.join(', ') + ')' : '')});
       if(novaUrgente !== wasUrgente){
         v2.history.push({ts:new Date().toISOString(), acao: novaUrgente ? 'Marcada como urgente' : 'Removida a marcação de urgente'});
       }
@@ -2245,6 +2450,7 @@
     var vaga = vagasData[idx];
     document.getElementById('vd-title').textContent = vaga.cargo;
     document.getElementById('vd-sub').textContent = vaga.cliente+' · '+vaga.cidade;
+    document.getElementById('vd-info').innerHTML = vagaInfoHtml(vaga);
 
     var urgenteBtn = document.getElementById('vd-toggle-urgente');
     urgenteBtn.disabled = false;
@@ -2560,6 +2766,11 @@
         '<td>'+v.cliente+'</td>'+
         '<td>'+v.cargo+'</td>'+
         '<td>'+v.cidade+'</td>'+
+        '<td class="mono">'+(v.turno ? solEsc(v.turno) : '—')+'</td>'+
+        '<td class="mono">'+(v.jornada ? solEsc(v.jornada) : '—')+'</td>'+
+        '<td class="mono">'+(typeof v.salario === 'number' && v.salario > 0 ? fmtSalario(v.salario) : '—')+'</td>'+
+        '<td>'+fmtSimNaoPill(v.assiduidade, v)+'</td>'+
+        '<td>'+fmtSimNaoPill(v.insalubridade, v)+'</td>'+
         '<td class="mono">'+v.qtd+'</td>'+
         '<td class="mono">'+fechadas+'</td>'+
         '<td class="mono">'+faltantes+'</td>'+
@@ -3163,42 +3374,11 @@
   });
 
   var newVagaOverlay = document.getElementById('new-vaga-overlay');
-  document.getElementById('btn-nova-vaga').addEventListener('click', function(){
-    populateNvClienteSelect();
-    populateNcCidadeSelect();
-    populateNvCargoSelect();
-    document.getElementById('nv-cargo-new-row').style.display = 'none';
-    newVagaOverlay.classList.add('open');
-  });
   function closeNewVaga(){ newVagaOverlay.classList.remove('open'); }
   document.getElementById('nv-close').addEventListener('click', closeNewVaga);
   document.getElementById('nv-cancel').addEventListener('click', closeNewVaga);
   newVagaOverlay.addEventListener('click', function(e){ if(e.target === this) closeNewVaga(); });
 
-  document.getElementById('nv-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    if(currentRole && !currentRole.editVagas) return;
-    var cliente = document.getElementById('nv-cliente').value;
-    var cargo = document.getElementById('nv-cargo').value;
-    var cidade = document.getElementById('nv-cidade').value;
-    var qtd = parseInt(document.getElementById('nv-qtd').value, 10) || 1;
-    var turno = document.getElementById('nv-turno').value;
-    var obs = document.getElementById('nv-obs').value.trim();
-
-    var novaVagaId = genRecordId('vaga');
-    addVagaPend(novaVagaId);
-    vagasData.push({id:novaVagaId, cliente:cliente, cargo:cargo, cidade:cidade, qtd:qtd, turno:turno, obs:obs, urgente:false, createdAt:new Date().toISOString(), history:[{ts:new Date().toISOString(), acao:'Vaga cadastrada'}], hired:[]});
-    renderVagas();
-    logAudit('Cadastrou a vaga de '+cargo+' ('+cliente+' - '+cidade+', '+qtd+' vaga(s))');
-    syncAfterChange();
-
-    this.reset();
-    document.getElementById('nv-qtd').value = 1;
-    document.getElementById('nv-turno').value = '';
-    document.getElementById('nv-cargo-new-row').style.display = 'none';
-    closeNewVaga();
-    showToast('Vaga cadastrada.');
-  });
 
   document.getElementById('filter-vaga-cliente').addEventListener('change', renderVagas);
   document.getElementById('filter-vaga-cargo').addEventListener('change', renderVagas);
@@ -3278,6 +3458,97 @@
     }).join('\n');
   }
 
+  // ---- Exportação em Excel (.xlsx de verdade, sem depender de biblioteca externa) ----
+  // O .csv abria "bugado" no Excel em português (tudo numa coluna só e acentos quebrados). O .xlsx
+  // abre direto, com colunas, acentos, cabeçalho em destaque e filtro.
+  var XLSX_CRC_TABLE = (function(){
+    var t = [], c, n, k;
+    for(n = 0; n < 256; n++){ c = n; for(k = 0; k < 8; k++){ c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); } t[n] = c >>> 0; }
+    return t;
+  })();
+  function xlsxCrc32(b){
+    var c = 0xFFFFFFFF;
+    for(var i = 0; i < b.length; i++){ c = XLSX_CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function xlsxZip(files){
+    var enc = new TextEncoder(), partes = [], central = [], offset = 0, tamCentral = 0;
+    files.forEach(function(f){
+      var nome = enc.encode(f.name), dados = enc.encode(f.text), crc = xlsxCrc32(dados), tam = dados.length;
+      var lh = new Uint8Array(30 + nome.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x21, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, tam, true); dv.setUint32(22, tam, true);
+      dv.setUint16(26, nome.length, true); dv.setUint16(28, 0, true); lh.set(nome, 30);
+      var ch = new Uint8Array(46 + nome.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, tam, true); cv.setUint32(24, tam, true);
+      cv.setUint16(28, nome.length, true); cv.setUint32(42, offset, true); ch.set(nome, 46);
+      partes.push(lh, dados); central.push(ch);
+      offset += lh.length + tam; tamCentral += ch.length;
+    });
+    var fim = new Uint8Array(22), ev = new DataView(fim.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, tamCentral, true); ev.setUint32(16, offset, true);
+    return partes.concat(central, [fim]);
+  }
+  function xlsxEsc(t){
+    return String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function xlsxCol(n){ var s = ''; n++; while(n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function xlsxBlob(nomeAba, rows){
+    nomeAba = String(nomeAba || 'Planilha').replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31) || 'Planilha';
+    var larg = [];
+    rows.forEach(function(r){ r.forEach(function(c, i){
+      var len = (c === undefined || c === null) ? 0 : String(c).length;
+      larg[i] = Math.max(larg[i] || 8, Math.min(60, len + 3));
+    }); });
+    var nCols = larg.length || 1;
+    var sheetRows = rows.map(function(r, ri){
+      return '<row r="'+(ri+1)+'">' + r.map(function(c, ci){
+        var ref = xlsxCol(ci) + (ri + 1), est = ri === 0 ? ' s="1"' : '';
+        if(c === undefined || c === null || c === '') return '<c r="'+ref+'"'+est+'/>';
+        if(typeof c === 'number' && isFinite(c) && ri > 0) return '<c r="'+ref+'"'+est+'><v>'+c+'</v></c>';
+        return '<c r="'+ref+'"'+est+' t="inlineStr"><is><t xml:space="preserve">'+xlsxEsc(c)+'</t></is></c>';
+      }).join('') + '</row>';
+    }).join('');
+    var ultima = xlsxCol(nCols - 1) + Math.max(rows.length, 1);
+    var cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+    var rels = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    var sheet = cab + '<worksheet '+ns+'>' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<cols>' + larg.map(function(w, i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('') + '</cols>' +
+      '<sheetData>' + sheetRows + '</sheetData>' +
+      '<autoFilter ref="A1:'+ultima+'"/></worksheet>';
+    var styles = cab + '<styleSheet '+ns+'>' +
+      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var arquivos = [
+      {name:'[Content_Types].xml', text: cab + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+      {name:'_rels/.rels', text: cab + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name:'xl/workbook.xml', text: cab + '<workbook '+ns+' '+rels+'><sheets><sheet name="'+xlsxEsc(nomeAba)+'" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+      {name:'xl/_rels/workbook.xml.rels', text: cab + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+      {name:'xl/styles.xml', text: styles},
+      {name:'xl/worksheets/sheet1.xml', text: sheet}
+    ];
+    return new Blob(xlsxZip(arquivos), {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  function baixarXlsx(arquivo, nomeAba, rows){
+    var blob = xlsxBlob(nomeAba, rows);
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = arquivo;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
   function nowTime(){
     var d = new Date();
     return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -3296,8 +3567,8 @@
       var c = candidatesData[id];
       rows.push([c.name, c.role, stageLabels[c.stage], c.jus === 'sim' ? 'Sim' : 'Não']);
     });
-    downloadFile('candidatos-esteira.csv', toCsv(rows), 'text/csv');
-    showToast('CSV de candidatos exportado.');
+    baixarXlsx('candidatos-esteira.xlsx', 'Candidatos', rows);
+    showToast('Excel de candidatos exportado.');
   });
 
   document.getElementById('btn-pdf-relatorio').addEventListener('click', function(){
@@ -3762,7 +4033,7 @@
       if(igRangePdf.end && d > igRangePdf.end) return false;
       return true;
     });
-    var recrutadoresIgPdf = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista'; }).map(function(u){ return u.name; }).sort();
+    var recrutadoresIgPdf = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista' || u.role === 'generalista'; }).map(function(u){ return u.name; }).sort();
     var linhasProdutividadePdf = recrutadoresIgPdf.map(function(nome){
       var doRecrutador = historicoIgPdf.filter(function(h){ return h.entrevistador === nome; });
       return {
@@ -3784,6 +4055,7 @@
       '<div class="rp-section"><div class="rp-section-title">Pessoas por etapa da esteira</div>'+chartEtapasHtmlPdf+'</div>' +
       '<div class="rp-section"><div class="rp-section-title">Início nos próximos 7 dias</div>'+chartInicioHtmlPdf+inicioHtmlPdf+'</div>' +
       '<div class="rp-section"><div class="rp-section-title">Vagas</div>'+vagasSecoesHtml+'</div>' +
+      '<div class="rp-section"><div class="rp-section-title">Detalhes das vagas em aberto</div>'+vagasDetalheTabela(vagasAbertasOrdenadas(),'pdf')+'</div>' +
       '<div class="rp-section"><div class="rp-section-title">Produtividade por recrutador — '+igModeLabelPdf+'</div>'+produtividadeGestaoHtml+'</div>';
   }
 
@@ -3824,7 +4096,8 @@
         }).join('') + '</tbody></table>';
     var totalVagasFaltantes = vagasAbertas.reduce(function(s,v){ return s + (v.qtd - (v.hired?v.hired.length:0)); }, 0);
     var titulo = 'Vagas em aberto ('+vagasAbertas.length+' vaga(s) · '+totalVagasFaltantes+' posição(ões) faltando)';
-    return '<div class="rp-section"><div class="rp-section-title">'+titulo+'</div>'+vagasHtml+'</div>';
+    return '<div class="rp-section"><div class="rp-section-title">'+titulo+'</div>'+vagasHtml+'</div>' +
+      '<div class="rp-section"><div class="rp-section-title">Detalhes das vagas em aberto</div>'+vagasDetalheTabela(vagasAbertas,'pdf')+'</div>';
   }
 
   // Gera o HTML da seção "Candidatos por etapa da esteira" — também é sempre uma foto do
@@ -3944,7 +4217,7 @@
     // ---- 6. Produtividade por recrutador (só se o perfil tem permissão) ----
     var produtividadeHtml = '';
     if(currentRole && currentRole.verProdutividade){
-      var recrutadores = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista'; }).map(function(u){ return u.name; }).sort();
+      var recrutadores = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista' || u.role === 'generalista'; }).map(function(u){ return u.name; }).sort();
       var historicoNoPeriodoRel = interviewsHistoryData.filter(function(h){
         if(!h.date) return false;
         var d = new Date(h.date+'T12:00:00');
@@ -3987,8 +4260,8 @@
     reprovadosData.forEach(function(r){
       rows.push([r.name, r.telefone, r.vaga, r.cidade, situacaoLabels[r.situacao], r.jus==='sim'?'Sim':'Não', r.obs]);
     });
-    downloadFile('comparecimento.csv', toCsv(rows), 'text/csv');
-    showToast('CSV de comparecimento exportado.');
+    baixarXlsx('comparecimento.xlsx', 'Comparecimento', rows);
+    showToast('Excel de comparecimento exportado.');
   });
 
   document.getElementById('btn-backup-json').addEventListener('click', function(){
@@ -4006,7 +4279,7 @@
   });
 
   document.getElementById('btn-unlock-danger').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var pwField = document.getElementById('danger-password');
     if(!pwField.value){
       pwField.style.borderColor = 'var(--red)';
@@ -4020,7 +4293,7 @@
   });
 
   document.getElementById('btn-zerar-operacional').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var confirmText = document.getElementById('danger-confirm-text');
     if(confirmText.value.trim().toUpperCase() !== 'ZERAR OPERACIONAL'){
       confirmText.style.borderColor = 'var(--red)';
@@ -4032,6 +4305,7 @@
 
     interviewsData = [];
     candidatesData = {};
+    listasResetAt = Date.now(); gravarRecentes({});
     renderInterviews();
     renderKanban();
     logAudit('Zerou os dados operacionais (entrevistas e esteira)');
@@ -4045,7 +4319,7 @@
   });
 
   document.getElementById('btn-unlock-danger-vagas').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var pwField = document.getElementById('danger-vagas-password');
     if(!pwField.value){
       pwField.style.borderColor = 'var(--red)';
@@ -4059,7 +4333,7 @@
   });
 
   document.getElementById('btn-zerar-vagas').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var confirmText = document.getElementById('danger-vagas-confirm-text');
     if(confirmText.value.trim().toUpperCase() !== 'ZERAR VAGAS'){
       confirmText.style.borderColor = 'var(--red)';
@@ -4070,6 +4344,7 @@
     if(!confirmed) return;
 
     vagasData = [];
+    solicitacoesData = [];
     interviewsData = [];
     interviewsHistoryData = [];
     candidatesData = {};
@@ -4092,7 +4367,7 @@
   });
 
   document.getElementById('btn-unlock-danger-all').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var pwField = document.getElementById('danger-all-password');
     if(!pwField.value){
       pwField.style.borderColor = 'var(--red)';
@@ -4106,7 +4381,7 @@
   });
 
   document.getElementById('btn-zerar-tudo').addEventListener('click', function(){
-    if(!currentRole || !currentRole.editAdmin) return;
+    if(!currentRole || !currentRole.editZerar) return;
     var confirmText = document.getElementById('danger-all-confirm-text');
     if(confirmText.value.trim().toUpperCase() !== 'ZERAR TUDO'){
       confirmText.style.borderColor = 'var(--red)';
@@ -4117,6 +4392,7 @@
     if(!confirmed) return;
 
     vagasData = [];
+    solicitacoesData = [];
     clientesData = [];
     candidatesData = {};
     interviewsData = [];
@@ -4128,6 +4404,7 @@
     auditLog = [];
     interviewCounter = 0;
     vagasResetAt = Date.now(); setVagasPend([]);
+    listasResetAt = Date.now(); gravarRecentes({});
     deletedIds = {interviews:[], vagas:[], candidates:[], reprovados:[], talentBank:[], retorno:[], clientes:[], hiredPeople:[], custos:[]};
 
     renderAllViews();
@@ -4203,6 +4480,669 @@
   };
 
   var custosExameData = [];
+
+
+  // ============================================================
+  // SOLICITAÇÕES DE VAGA (aprovação por Diretor / Administrador)
+  // ============================================================
+  var solicitacoesData = [];
+  var SOL_PRIORIDADE = {aprovada:3, recusada:2, cancelada:1};
+  var SOL_ROTULO = {
+    pendente:'Pendente de aprovação',
+    devolvida:'Devolvida para ajuste',
+    aprovada:'Aprovada',
+    recusada:'Recusada — solicitação cancelada',
+    cancelada:'Cancelada pelo solicitante'
+  };
+  var SOL_COR = {pendente:'amber', devolvida:'amber', aprovada:'teal', recusada:'red', cancelada:'red'};
+  var SOL_LABEL_CAMPO = {cliente:'Cliente', cargo:'Cargo', cidade:'Cidade', qtd:'Qtd de vagas', tipo:'Tipo de solicitação', turno:'Turno', salario:'Salário', jornada:'Jornada', assiduidade:'Assiduidade', insalubridade:'Insalubridade', obs:'Observação', substituidos:'Substituídos'};
+
+  function solEsc(t){
+    return String(t === undefined || t === null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtSalario(n){
+    return 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmtSimNao(v){ return v === 'sim' ? 'Sim' : (v === 'nao' ? 'Não' : ''); }
+  function fmtSimNaoPill(v){
+    if(v === 'sim' || v === 'nao') return '<span class="pill ' + (v === 'sim' ? 'teal' : '') + '">' + fmtSimNao(v) + '</span>';
+    return '<span class="pill amber" title="Ainda não informado">Pendente</span>';
+  }
+  // Tabela de detalhes das vagas abertas (tipo, turno, jornada, salário, assiduidade, insalubridade).
+  // modo 'pdf' usa as classes do relatório; modo 'tela' usa as classes da tabela do painel.
+  function vagasDetalheTabela(lista, modo){
+    var pdf = modo === 'pdf';
+    if(!lista || lista.length === 0) return pdf ? '<div class="rp-empty">Nenhuma vaga em aberto no momento.</div>' : '<div class="kanban-empty" style="padding:0;">Nenhuma vaga em aberto no momento.</div>';
+    function pend(v){ return v === 'sim' || v === 'nao' ? fmtSimNao(v) : (pdf ? 'Pendente' : '<span class="pill amber">Pendente</span>'); }
+    var cab = '<tr><th>Cliente</th><th>Cargo</th><th>Cidade</th><th>Tipo</th><th>Turno</th><th>Jornada</th><th>Salário</th><th>Assid.</th><th>Insal.</th></tr>';
+    var linhas = lista.map(function(v){
+      var tipo = v.tipoSolicitacao ? solEsc(v.tipoSolicitacao) : '—';
+      var turno = v.turno ? solEsc(v.turno) : '—';
+      var jor = v.jornada ? solEsc(v.jornada) : '—';
+      var sal = (v.salario !== undefined && v.salario !== null && v.salario !== '') ? fmtSalario(v.salario) : '—';
+      return '<tr><td>'+solEsc(v.cliente||'—')+'</td><td>'+solEsc(v.cargo||'—')+'</td><td>'+solEsc(v.cidade||'—')+'</td><td>'+tipo+'</td><td class="mono">'+turno+'</td><td class="mono">'+jor+'</td><td class="mono">'+sal+'</td><td>'+pend(v.assiduidade)+'</td><td>'+pend(v.insalubridade)+'</td></tr>';
+    }).join('');
+    return pdf ? '<table class="rp-table"><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table>'
+               : '<div style="overflow-x:auto;"><table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table></div>';
+  }
+  function vagasAbertasOrdenadas(){
+    return vagasData.filter(function(v){ return (v.qtd - (v.hired?v.hired.length:0)) > 0; })
+      .sort(function(a,b){ return (b.urgente?1:0) - (a.urgente?1:0) || String(a.cliente||'').localeCompare(String(b.cliente||'')); });
+  }
+  function fmtDataHoraBR(iso){
+    if(!iso) return '—';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  // ---- Jornada: 3 letras, hífen, 3 letras (SEG-SEX) ou escala numérica (12X36) ----
+  function normalizarJornada(t){
+    return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,'').replace(/[^A-Z0-9-]/g,'');
+  }
+  function jornadaValida(j){
+    return /^[A-Z]{3}-[A-Z]{3}$/.test(j) || /^\d{1,2}X\d{1,2}$/.test(j);
+  }
+  var JORNADA_MSG = 'Jornada inválida. Use 3 letras, hífen e 3 letras (ex.: SEG-SEX) ou uma escala como 12X36.';
+  ['nv-jornada','ev-jornada'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', function(){ this.value = normalizarJornada(this.value); });
+  });
+
+  // ---- Turno: "07:00–16:48" ----
+  function montarTurno(ini, fim){ return ini + '–' + fim; }
+  function separarTurno(turno){
+    var m = /^(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})$/.exec(turno || '');
+    return m ? {ini:m[1], fim:m[2]} : null;
+  }
+
+  // ---- Dados: normalização e mesclagem entre usuários ----
+  function normalizeSolicitacoes(arr){
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(x){ return x && typeof x === 'object' && x.id; }).map(function(x){
+      var d = x.dados || {};
+      return Object.assign({}, x, {
+        status: SOL_ROTULO[x.status] ? x.status : 'pendente',
+        rev: typeof x.rev === 'number' ? x.rev : 0,
+        history: Array.isArray(x.history) ? x.history : [],
+        dados: Object.assign({}, d, {
+          qtd: parseInt(d.qtd, 10) || 1,
+          salario: typeof d.salario === 'number' ? d.salario : (parseFloat(d.salario) || 0),
+          substituidos: Array.isArray(d.substituidos) ? d.substituidos : []
+        })
+      });
+    });
+  }
+  // true se "a" deve prevalecer sobre "b": decisão final vence; entre decisões, aprovada > recusada > cancelada;
+  // senão vence a revisão mais nova. Empate: mantém "b".
+  function solVence(a, b){
+    var pa = SOL_PRIORIDADE[a.status] || 0, pb = SOL_PRIORIDADE[b.status] || 0;
+    if(pa !== pb) return pa > pb;
+    return (a.rev || 0) > (b.rev || 0);
+  }
+  function mergeSolItem(local, cloud){
+    var vencedor = solVence(local, cloud) ? local : cloud;
+    var mapa = {};
+    (cloud.history || []).concat(local.history || []).forEach(function(h){ mapa[h.ts + '|' + h.acao + '|' + (h.por || '')] = h; });
+    var hist = Object.keys(mapa).map(function(k){ return mapa[k]; }).sort(function(a, b){ return new Date(a.ts) - new Date(b.ts); });
+    return Object.assign({}, vencedor, {history: hist});
+  }
+  function mergeSolicitacoes(cloudArr, localArr){
+    var map = {};
+    normalizeSolicitacoes(localArr).forEach(function(x){ map[x.id] = x; });
+    normalizeSolicitacoes(cloudArr).forEach(function(x){ map[x.id] = map[x.id] ? mergeSolItem(map[x.id], x) : x; });
+    return Object.keys(map).map(function(k){ return map[k]; });
+  }
+  function addSolPend(id, rev){
+    var arr = getVagasPend().filter(function(e){ return e.id !== 'sol:' + id; });
+    arr.push({id:'sol:' + id, ts:Date.now(), rev:rev});
+    setVagasPend(arr);
+  }
+  // Ao aplicar o que veio da nuvem: mantém solicitações que este navegador acabou de criar/alterar
+  // (e que a nuvem ainda não tem), e descarta as anteriores a um "Zerar".
+  function reconciliarSolicitacoesAoAplicar(antes){
+    var pend = {};
+    getVagasPend().forEach(function(e){ if(e.id.indexOf('sol:') === 0 && e.ts >= vagasResetAt) pend[e.id.slice(4)] = true; });
+    var locais = (antes || []).filter(function(x){ return pend[x.id]; });
+    if(locais.length) solicitacoesData = mergeSolicitacoes(solicitacoesData, locais);
+    if(vagasResetAt > 0){
+      solicitacoesData = solicitacoesData.filter(function(x){ return new Date(x.createdAt).getTime() >= vagasResetAt; });
+    }
+  }
+
+  // ---- Permissões ----
+  function podeAprovarVagas(){ return !!(currentRole && currentRole.aprovaVagas); }
+  function podeSolicitarVagas(){ return !!(currentRole && currentRole.editVagas); }
+  function solVisiveis(){
+    if(podeAprovarVagas()) return solicitacoesData.slice();
+    return solicitacoesData.filter(function(x){ return x.solicitante === currentUser; });
+  }
+
+  // ---- Formulário (nova solicitação / editar / revisar) ----
+  var nvModo = 'nova';
+  var nvSolId = null;
+  var nvSubstCache = {nomes:[], motivos:[]};
+
+  function nvLerSubstDoDom(){
+    var n = [], m = [];
+    var box = document.getElementById('nv-subst-box');
+    for(var i = 0; i < 50; i++){
+      var a = document.getElementById('nv-subst-nome-' + i);
+      if(!a) break;
+      n.push(a.value); m.push((document.getElementById('nv-subst-motivo-' + i) || {}).value || '');
+    }
+    if(n.length){ nvSubstCache.nomes = n; nvSubstCache.motivos = m; }
+  }
+  function nvRenderSubst(){
+    var box = document.getElementById('nv-subst-box');
+    var tipo = document.getElementById('nv-tipo').value;
+    nvLerSubstDoDom();
+    if(tipo !== 'Substituição'){ box.style.display = 'none'; box.innerHTML = ''; return; }
+    var qtd = Math.max(1, Math.min(50, parseInt(document.getElementById('nv-qtd').value, 10) || 1));
+    var html = '<div style="margin-bottom:6px;font-size:12.5px;color:var(--text-dim);">Quem será substituído — um nome por vaga (obrigatório). O motivo é opcional.</div>';
+    for(var i = 0; i < qtd; i++){
+      html += '<div class="form-row" style="margin-bottom:8px;">' +
+        '<div class="form-field"><label for="nv-subst-nome-' + i + '">Nome do substituído ' + (qtd > 1 ? (i + 1) + '/' + qtd : '') + '</label>' +
+        '<input type="text" id="nv-subst-nome-' + i + '" required value="' + solEsc(nvSubstCache.nomes[i] || '') + '" placeholder="Nome completo"></div>' +
+        '<div class="form-field"><label for="nv-subst-motivo-' + i + '">Motivo da substituição <span style="color:var(--text-faint);font-weight:400;">(opcional)</span></label>' +
+        '<input type="text" id="nv-subst-motivo-' + i + '" value="' + solEsc(nvSubstCache.motivos[i] || '') + '" placeholder="Ex: pediu demissão"></div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+    box.style.display = 'block';
+  }
+  document.getElementById('nv-tipo').addEventListener('change', nvRenderSubst);
+  document.getElementById('nv-qtd').addEventListener('input', nvRenderSubst);
+
+  function nvGarantirOpcao(selectEl, valor){
+    if(!valor) return;
+    var existe = false;
+    for(var i = 0; i < selectEl.options.length; i++){ if(selectEl.options[i].value === valor) existe = true; }
+    if(!existe){
+      var o = document.createElement('option');
+      o.value = valor; o.textContent = valor;
+      selectEl.appendChild(o);
+    }
+    selectEl.value = valor;
+  }
+
+  function nvPreencher(d){
+    d = d || {};
+    populateNvClienteSelect();
+    populateNvCargoSelect();
+    document.getElementById('nv-cargo-new-row').style.display = 'none';
+    nvGarantirOpcao(document.getElementById('nv-cliente'), d.cliente || '');
+    if(!d.cliente) document.getElementById('nv-cliente').value = '';
+    nvGarantirOpcao(document.getElementById('nv-cargo'), d.cargo || '');
+    if(!d.cargo) document.getElementById('nv-cargo').value = '';
+    document.getElementById('nv-cidade').value = d.cidade || '';
+    document.getElementById('nv-qtd').value = d.qtd || 1;
+    document.getElementById('nv-tipo').value = d.tipo || '';
+    var t = separarTurno(d.turno);
+    document.getElementById('nv-turno-ini').value = t ? t.ini : '';
+    document.getElementById('nv-turno-fim').value = t ? t.fim : '';
+    document.getElementById('nv-salario').value = d.salario ? d.salario : '';
+    document.getElementById('nv-jornada').value = d.jornada || '';
+    document.getElementById('nv-assid').value = d.assiduidade || '';
+    document.getElementById('nv-insal').value = d.insalubridade || '';
+    document.getElementById('nv-obs').value = d.obs || '';
+    nvSubstCache = {
+      nomes: (d.substituidos || []).map(function(x){ return x.nome || ''; }),
+      motivos: (d.substituidos || []).map(function(x){ return x.motivo || ''; })
+    };
+    document.getElementById('nv-subst-box').innerHTML = '';
+    nvRenderSubst();
+  }
+
+  function nvLerFormulario(){
+    var d = {
+      cliente: document.getElementById('nv-cliente').value,
+      cargo: document.getElementById('nv-cargo').value,
+      cidade: document.getElementById('nv-cidade').value.trim(),
+      qtd: parseInt(document.getElementById('nv-qtd').value, 10) || 0,
+      tipo: document.getElementById('nv-tipo').value,
+      assiduidade: document.getElementById('nv-assid').value,
+      insalubridade: document.getElementById('nv-insal').value,
+      obs: document.getElementById('nv-obs').value.trim(),
+      substituidos: []
+    };
+    var ini = document.getElementById('nv-turno-ini').value;
+    var fim = document.getElementById('nv-turno-fim').value;
+    var salario = parseFloat(document.getElementById('nv-salario').value);
+    var jornada = normalizarJornada(document.getElementById('nv-jornada').value);
+    if(!d.cliente) return {erro:'Selecione o cliente.'};
+    if(!d.cargo || d.cargo === '__new__') return {erro:'Selecione o cargo.'};
+    if(!d.cidade) return {erro:'Informe a cidade.'};
+    if(d.qtd < 1) return {erro:'A quantidade de vagas deve ser pelo menos 1.'};
+    if(d.tipo !== 'Substituição' && d.tipo !== 'Aumento de quadro') return {erro:'Selecione o tipo de solicitação (Substituição ou Aumento de quadro).'};
+    if(d.tipo === 'Substituição'){
+      for(var i = 0; i < d.qtd; i++){
+        var nEl = document.getElementById('nv-subst-nome-' + i);
+        var nome = nEl ? nEl.value.trim() : '';
+        if(!nome) return {erro:'Informe o nome de quem será substituído em cada vaga (' + (i + 1) + ' de ' + d.qtd + ').'};
+        var mEl = document.getElementById('nv-subst-motivo-' + i);
+        d.substituidos.push({nome: nome, motivo: mEl ? mEl.value.trim() : ''});
+      }
+    }
+    if(!ini || !fim) return {erro:'Informe o horário de entrada e de saída do turno.'};
+    if(ini === fim) return {erro:'O horário de entrada e de saída não podem ser iguais.'};
+    d.turno = montarTurno(ini, fim);
+    if(!(salario > 0)) return {erro:'Informe o salário (valor maior que zero).'};
+    d.salario = Math.round(salario * 100) / 100;
+    if(!jornada) return {erro:'Informe a jornada.'};
+    if(!jornadaValida(jornada)) return {erro:JORNADA_MSG};
+    d.jornada = jornada;
+    return {dados: d};
+  }
+
+  function solDiff(antes, depois){
+    var mudou = [];
+    Object.keys(SOL_LABEL_CAMPO).forEach(function(k){
+      var a = JSON.stringify(antes[k] === undefined ? '' : antes[k]);
+      var b = JSON.stringify(depois[k] === undefined ? '' : depois[k]);
+      if(a !== b) mudou.push(SOL_LABEL_CAMPO[k]);
+    });
+    return mudou;
+  }
+
+  function abrirFormSolicitacao(modo, sol){
+    nvModo = modo;
+    nvSolId = sol ? sol.id : null;
+    var info = document.getElementById('nv-sol-info');
+    var titulo = document.getElementById('nv-title'), sub = document.getElementById('nv-subtitle');
+    var btnSubmit = document.getElementById('nv-submit-btn');
+    var devolver = document.getElementById('nv-devolver'), recusar = document.getElementById('nv-recusar');
+    devolver.style.display = 'none'; recusar.style.display = 'none';
+    info.style.display = 'none'; info.innerHTML = '';
+    nvPreencher(sol ? sol.dados : null);
+    if(modo === 'nova'){
+      if(podeAprovarVagas()){
+        titulo.textContent = 'Nova vaga';
+        sub.textContent = 'Como ' + currentRole.label + ', a vaga é aberta direto, sem passar pela aprovação';
+        btnSubmit.textContent = 'Abrir vaga';
+      } else {
+        titulo.textContent = 'Solicitar vaga';
+        sub.textContent = 'A solicitação vai para aprovação de um Diretor ou Administrador';
+        btnSubmit.textContent = 'Enviar solicitação';
+      }
+    } else if(modo === 'editar'){
+      titulo.textContent = 'Editar solicitação';
+      sub.textContent = sol.status === 'devolvida' ? 'Ajuste o que foi pedido e reenvie para aprovação' : 'Enquanto estiver pendente você pode alterar os dados';
+      btnSubmit.textContent = sol.status === 'devolvida' ? 'Reenviar para aprovação' : 'Salvar alterações';
+      if(sol.status === 'devolvida'){
+        var ult = null;
+        (sol.history || []).forEach(function(h){ if(h.acao === 'Devolvida para ajuste') ult = h; });
+        if(ult){
+          info.innerHTML = '<strong style="color:var(--amber);">Devolvida por ' + solEsc(ult.por) + '</strong><br>' + solEsc(ult.motivo || '');
+          info.style.display = 'block';
+        }
+      }
+    } else if(modo === 'revisar'){
+      titulo.textContent = 'Revisar solicitação';
+      sub.textContent = 'Solicitado por ' + sol.solicitante + ' em ' + fmtDataHoraBR(sol.createdAt);
+      btnSubmit.textContent = 'Aprovar e abrir vaga';
+      devolver.style.display = ''; recusar.style.display = '';
+      info.innerHTML = 'Você pode ajustar os dados antes de aprovar — as alterações ficam registradas no histórico. Para pedir correção ao solicitante, use <strong>Devolver para ajuste</strong>.';
+      info.style.display = 'block';
+    }
+    newVagaOverlay.classList.add('open');
+  }
+
+  document.getElementById('btn-nova-vaga').addEventListener('click', function(){
+    if(!podeSolicitarVagas()) return;
+    abrirFormSolicitacao('nova');
+  });
+  document.getElementById('btn-nova-sol').addEventListener('click', function(){
+    if(!podeSolicitarVagas()) return;
+    abrirFormSolicitacao('nova');
+  });
+
+  // ---- Motivo (devolver / recusar) ----
+  var solMotivoCallback = null;
+  function pedirMotivoSol(titulo, subtitulo, textoBotao, cb){
+    document.getElementById('sol-motivo-title').textContent = titulo;
+    document.getElementById('sol-motivo-sub').textContent = subtitulo;
+    document.getElementById('sol-motivo-confirm').textContent = textoBotao;
+    var inp = document.getElementById('sol-motivo-input');
+    inp.value = ''; inp.style.borderColor = '';
+    solMotivoCallback = cb;
+    document.getElementById('sol-motivo-overlay').classList.add('open');
+  }
+  function fecharMotivoSol(){
+    document.getElementById('sol-motivo-overlay').classList.remove('open');
+    solMotivoCallback = null;
+  }
+  document.getElementById('sol-motivo-close').addEventListener('click', fecharMotivoSol);
+  document.getElementById('sol-motivo-cancel').addEventListener('click', fecharMotivoSol);
+  document.getElementById('sol-motivo-confirm').addEventListener('click', function(){
+    var inp = document.getElementById('sol-motivo-input');
+    var motivo = inp.value.trim();
+    if(!motivo){ inp.style.borderColor = 'var(--red)'; showToast('Descreva o motivo antes de confirmar.'); return; }
+    var cb = solMotivoCallback;
+    fecharMotivoSol();
+    if(cb) cb(motivo);
+  });
+
+  // ---- Operações (sempre conferem o estado mais recente antes de agir) ----
+  function solComSincronia(id, statusPermitidos, cb){
+    var p;
+    try{ p = Promise.resolve(syncFromCloud()); }catch(e){ p = Promise.resolve(); }
+    p.catch(function(){}).then(function(){
+      var sol = solicitacoesData.find(function(x){ return x.id === id; });
+      if(!sol){ showToast('Solicitação não encontrada.'); renderSolicitacoes(); return; }
+      if(statusPermitidos.indexOf(sol.status) === -1){
+        showToast('Esta solicitação já foi atualizada por outra pessoa: ' + SOL_ROTULO[sol.status] + '.');
+        closeNewVaga(); renderSolicitacoes();
+        return;
+      }
+      cb(sol);
+    });
+  }
+  function solRegistrar(sol, acao, extra){
+    var agora = new Date().toISOString();
+    var h = {ts: agora, acao: acao, por: currentUser || '—'};
+    if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    sol.history.push(h);
+    sol.rev = (sol.rev || 0) + 1;
+    sol.updatedAt = agora;
+    addSolPend(sol.id, sol.rev);
+  }
+  function solCriarVaga(sol, aprovador, automatica){
+    var d = sol.dados, agora = new Date().toISOString();
+    var vid = 'vaga-' + sol.id;   // id previsível: duas aprovações simultâneas viram uma única vaga
+    if(!vagasData.some(function(v){ return vagaId(v) === vid; })){
+      vagasData.push({
+        id: vid, cliente: d.cliente, cargo: d.cargo, cidade: d.cidade, qtd: d.qtd,
+        turno: d.turno, salario: d.salario, jornada: d.jornada,
+        assiduidade: d.assiduidade || '', insalubridade: d.insalubridade || '',
+        tipoSolicitacao: d.tipo, substituidos: d.substituidos || [], obs: d.obs || '',
+        urgente: false, createdAt: agora,   // o SLA da vaga conta a partir da aprovação
+        solicitacaoId: sol.id, solicitante: sol.solicitante, solicitadoEm: sol.createdAt, aprovadoPor: aprovador,
+        hired: [],
+        history: [{ts: agora, acao: automatica ? ('Vaga aberta direto por ' + aprovador) : ('Vaga aberta — solicitada por ' + sol.solicitante + ', aprovada por ' + aprovador)}]
+      });
+      addVagaPend(vid);
+    }
+    sol.status = 'aprovada'; sol.decididoPor = aprovador; sol.decididoEm = agora; sol.vagaId = vid;
+  }
+  function solPosAcao(msg){
+    renderSolicitacoes();
+    renderVagas();
+    syncAfterChange();
+    if(msg) showToast(msg);
+  }
+
+  document.getElementById('nv-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!podeSolicitarVagas() && nvModo !== 'revisar') return;
+    var r = nvLerFormulario();
+    if(r.erro){ showToast(r.erro); return; }
+    var dados = r.dados;
+    var modo = nvModo, solId = nvSolId;
+
+    if(modo === 'nova'){
+      var agora = new Date().toISOString();
+      var sol = {
+        id: genRecordId('sol'), rev: 0, status: 'pendente',
+        solicitante: currentUser || '—', solicitanteCargo: currentRole ? currentRole.label : '',
+        createdAt: agora, updatedAt: agora, dados: dados,
+        history: [{ts: agora, acao: 'Solicitação criada', por: currentUser || '—'}]
+      };
+      solicitacoesData.push(sol);
+      var msg;
+      if(podeAprovarVagas()){
+        solCriarVaga(sol, currentUser || '—', true);
+        solRegistrar(sol, 'Aprovada automaticamente (quem solicitou também aprova)');
+        logAudit('Abriu a vaga de ' + dados.cargo + ' (' + dados.cliente + ' - ' + dados.cidade + ', ' + dados.qtd + ' vaga(s)) — ' + dados.tipo);
+        msg = 'Vaga aberta.';
+      } else {
+        solRegistrar(sol, 'Enviada para aprovação');
+        logAudit('Solicitou a vaga de ' + dados.cargo + ' (' + dados.cliente + ' - ' + dados.cidade + ', ' + dados.qtd + ' vaga(s)) — ' + dados.tipo);
+        msg = 'Solicitação enviada para aprovação.';
+      }
+      closeNewVaga();
+      solPosAcao(msg);
+      return;
+    }
+
+    if(modo === 'editar'){
+      solComSincronia(solId, ['pendente', 'devolvida'], function(sol){
+        var mudou = solDiff(sol.dados, dados);
+        var reenvio = sol.status === 'devolvida';
+        sol.dados = dados;
+        sol.status = 'pendente';
+        solRegistrar(sol, reenvio ? 'Reenviada para aprovação' : 'Solicitação editada', mudou.length ? {detalhe: 'Campos alterados: ' + mudou.join(', ')} : null);
+        logAudit((reenvio ? 'Reenviou' : 'Editou') + ' a solicitação de vaga de ' + dados.cargo + ' (' + dados.cliente + ')');
+        closeNewVaga();
+        solPosAcao(reenvio ? 'Solicitação reenviada para aprovação.' : 'Solicitação atualizada.');
+      });
+      return;
+    }
+
+    if(modo === 'revisar'){
+      if(!podeAprovarVagas()) return;
+      solComSincronia(solId, ['pendente'], function(sol){
+        var mudou = solDiff(sol.dados, dados);
+        sol.dados = dados;
+        solCriarVaga(sol, currentUser || '—', false);
+        solRegistrar(sol, mudou.length ? 'Aprovada com ajustes' : 'Aprovada', mudou.length ? {detalhe: 'Campos ajustados: ' + mudou.join(', ')} : null);
+        logAudit('Aprovou a solicitação de vaga de ' + dados.cargo + ' (' + dados.cliente + ' - ' + dados.cidade + ')' + (mudou.length ? ' com ajustes' : ''));
+        closeNewVaga();
+        solPosAcao('Solicitação aprovada — vaga aberta.');
+      });
+    }
+  });
+
+  document.getElementById('nv-devolver').addEventListener('click', function(){
+    if(nvModo !== 'revisar' || !podeAprovarVagas()) return;
+    var solId = nvSolId;
+    pedirMotivoSol('Devolver para ajuste', 'O solicitante poderá editar e reenviar.', 'Devolver', function(motivo){
+      solComSincronia(solId, ['pendente'], function(sol){
+        sol.status = 'devolvida';
+        solRegistrar(sol, 'Devolvida para ajuste', {motivo: motivo});
+        logAudit('Devolveu para ajuste a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
+        closeNewVaga();
+        solPosAcao('Solicitação devolvida para ajuste.');
+      });
+    });
+  });
+  document.getElementById('nv-recusar').addEventListener('click', function(){
+    if(nvModo !== 'revisar' || !podeAprovarVagas()) return;
+    var solId = nvSolId;
+    pedirMotivoSol('Recusar solicitação', 'A solicitação fica cancelada e não pode ser reenviada.', 'Recusar', function(motivo){
+      solComSincronia(solId, ['pendente'], function(sol){
+        sol.status = 'recusada'; sol.decididoPor = currentUser || '—'; sol.decididoEm = new Date().toISOString();
+        solRegistrar(sol, 'Recusada', {motivo: motivo});
+        logAudit('Recusou a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
+        closeNewVaga();
+        solPosAcao('Solicitação recusada.');
+      });
+    });
+  });
+
+  function cancelarSolicitacao(id){
+    if(!window.confirm('Cancelar esta solicitação? Ela não poderá mais ser enviada para aprovação.')) return;
+    solComSincronia(id, ['pendente', 'devolvida'], function(sol){
+      sol.status = 'cancelada'; sol.decididoPor = currentUser || '—'; sol.decididoEm = new Date().toISOString();
+      solRegistrar(sol, 'Cancelada pelo solicitante');
+      logAudit('Cancelou a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
+      solPosAcao('Solicitação cancelada.');
+    });
+  }
+
+  // ---- Lista de solicitações ----
+  var solFiltro = null;
+  function solFiltroAtual(){
+    if(solFiltro) return solFiltro;
+    return podeAprovarVagas() ? 'pendente' : 'todas';
+  }
+  function solCasaFiltro(x, f){
+    if(f === 'todas') return true;
+    if(f === 'encerrada') return x.status === 'recusada' || x.status === 'cancelada';
+    return x.status === f;
+  }
+  function solDetalhesDadosHtml(d){
+    var linhas = [
+      ['Cliente', d.cliente], ['Cargo', d.cargo], ['Cidade', d.cidade], ['Qtd de vagas', d.qtd],
+      ['Tipo de solicitação', d.tipo], ['Turno', d.turno || '—'], ['Jornada', d.jornada || '—'],
+      ['Salário', d.salario > 0 ? fmtSalario(d.salario) : '—'],
+      ['Assiduidade', fmtSimNao(d.assiduidade) || 'Pendente'], ['Insalubridade', fmtSimNao(d.insalubridade) || 'Pendente'],
+      ['Observação', d.obs || '—']
+    ];
+    var html = '<div style="display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;">';
+    linhas.forEach(function(l){ html += '<div style="color:var(--text-dim);">' + l[0] + '</div><div>' + solEsc(l[1]) + '</div>'; });
+    html += '</div>';
+    if((d.substituidos || []).length){
+      html += '<div style="margin-top:12px;font-size:12.5px;color:var(--text-dim);">Substituídos</div><ul style="margin:4px 0 0 16px;font-size:13px;">';
+      d.substituidos.forEach(function(s2){
+        html += '<li>' + solEsc(s2.nome) + (s2.motivo ? ' — <span style="color:var(--text-dim);">' + solEsc(s2.motivo) + '</span>' : '') + '</li>';
+      });
+      html += '</ul>';
+    }
+    return html;
+  }
+  function abrirDetalheSolicitacao(sol){
+    document.getElementById('sol-detail-title').textContent = sol.dados.cargo + ' — ' + sol.dados.cliente;
+    document.getElementById('sol-detail-sub').textContent = SOL_ROTULO[sol.status] + ' · solicitada por ' + sol.solicitante + ' em ' + fmtDataHoraBR(sol.createdAt);
+    var html = solDetalhesDadosHtml(sol.dados);
+    html += '<div style="margin-top:16px;font-size:12.5px;color:var(--text-dim);">Histórico</div><div style="margin-top:4px;font-size:12.5px;">';
+    (sol.history || []).forEach(function(h){
+      html += '<div style="padding:5px 0;border-top:1px solid var(--line);"><span style="color:var(--text-dim);">' + fmtDataHoraBR(h.ts) + '</span> · <strong>' + solEsc(h.acao) + '</strong> · ' + solEsc(h.por || '') +
+        (h.detalhe ? '<div style="color:var(--text-dim);">' + solEsc(h.detalhe) + '</div>' : '') +
+        (h.motivo ? '<div style="color:var(--amber);">Motivo: ' + solEsc(h.motivo) + '</div>' : '') + '</div>';
+    });
+    html += '</div>';
+    document.getElementById('sol-detail-body').innerHTML = html;
+    document.getElementById('sol-detail-overlay').classList.add('open');
+  }
+  function fecharDetalheSol(){ document.getElementById('sol-detail-overlay').classList.remove('open'); }
+  document.getElementById('sol-detail-close').addEventListener('click', fecharDetalheSol);
+  document.getElementById('sol-detail-close2').addEventListener('click', fecharDetalheSol);
+  document.getElementById('sol-detail-overlay').addEventListener('click', function(e){ if(e.target === this) fecharDetalheSol(); });
+
+  function renderSolicitacoes(){
+    var tbody = document.getElementById('sol-tbody');
+    if(!tbody) return;
+    var aprova = podeAprovarVagas();
+    var visiveis = solVisiveis();
+    var f = solFiltroAtual();
+
+    var filtrosDef = [['pendente','Pendentes'], ['devolvida','Devolvidas'], ['aprovada','Aprovadas'], ['encerrada','Recusadas / canceladas'], ['todas','Todas']];
+    var fbox = document.getElementById('sol-filtros');
+    fbox.innerHTML = '';
+    filtrosDef.forEach(function(def){
+      var qtd = visiveis.filter(function(x){ return solCasaFiltro(x, def[0]); }).length;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-ghost';
+      b.style.cssText = 'padding:6px 12px;font-size:12.5px;' + (f === def[0] ? 'border-color:var(--teal);color:var(--teal);' : '');
+      b.textContent = def[1] + ' (' + qtd + ')';
+      b.addEventListener('click', function(){ solFiltro = def[0]; renderSolicitacoes(); });
+      fbox.appendChild(b);
+    });
+    document.getElementById('sol-panel-title').textContent = aprova ? 'Solicitações de todos os perfis' : 'Minhas solicitações';
+    document.getElementById('sol-resumo').textContent = aprova
+      ? 'Como ' + (currentRole ? currentRole.label : '') + ', você aprova, devolve para ajuste ou recusa as solicitações pendentes.'
+      : 'Acompanhe aqui o andamento dos seus pedidos de vaga. Solicitações devolvidas podem ser editadas e reenviadas.';
+
+    tbody.innerHTML = '';
+    var lista = visiveis.filter(function(x){ return solCasaFiltro(x, f); })
+      .sort(function(a, b){ return new Date(b.createdAt) - new Date(a.createdAt); });
+    if(!lista.length){
+      var tr0 = document.createElement('tr');
+      tr0.innerHTML = '<td colspan="9" style="text-align:center;color:var(--text-dim);padding:22px;">Nenhuma solicitação neste filtro.</td>';
+      tbody.appendChild(tr0);
+    }
+    lista.forEach(function(sol){
+      var d = sol.dados;
+      var tr = document.createElement('tr');
+      tr.style.cursor = 'pointer';
+      tr.innerHTML =
+        '<td class="mono">' + fmtDataHoraBR(sol.createdAt) + '</td>' +
+        '<td>' + solEsc(sol.solicitante) + '</td>' +
+        '<td>' + solEsc(d.cliente) + '</td>' +
+        '<td>' + solEsc(d.cargo) + '</td>' +
+        '<td>' + solEsc(d.cidade) + '</td>' +
+        '<td class="mono">' + d.qtd + '</td>' +
+        '<td>' + solEsc(d.tipo) + '</td>' +
+        '<td><span class="pill ' + SOL_COR[sol.status] + '">' + SOL_ROTULO[sol.status] + '</span></td>' +
+        '<td></td>';
+      tr.addEventListener('click', function(){ abrirDetalheSolicitacao(sol); });
+      var td = tr.lastElementChild;
+      function botao(txt, cor, fn){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'data-btn';
+        b.style.cssText = 'padding:5px 10px;margin-right:6px;' + (cor ? 'color:' + cor + ';' : '');
+        b.textContent = txt;
+        b.addEventListener('click', function(ev){ ev.stopPropagation(); fn(); });
+        td.appendChild(b);
+      }
+      if(aprova && sol.status === 'pendente') botao('Revisar', 'var(--teal)', function(){ abrirFormSolicitacao('revisar', sol); });
+      var minha = sol.solicitante === currentUser;
+      if(minha && (sol.status === 'pendente' || sol.status === 'devolvida')){
+        botao(sol.status === 'devolvida' ? 'Ajustar e reenviar' : 'Editar', null, function(){ abrirFormSolicitacao('editar', sol); });
+        botao('Cancelar', 'var(--red)', function(){ cancelarSolicitacao(sol.id); });
+      }
+      tbody.appendChild(tr);
+    });
+
+    // contador no menu: aprovadores veem as pendentes; solicitantes, as devolvidas para ajuste
+    var badge = document.getElementById('nav-sol-badge');
+    var pend = aprova ? solicitacoesData.filter(function(x){ return x.status === 'pendente'; }).length
+                      : visiveis.filter(function(x){ return x.status === 'devolvida'; }).length;
+    if(badge){ badge.textContent = pend; badge.style.display = pend > 0 ? '' : 'none'; }
+    solAtualizarAviso(pend, aprova);
+  }
+
+  // ---- Aviso na tela ao entrar (e quando chega algo novo) ----
+  var solUltimoAvisoCount = 0;
+  function solAtualizarAviso(qtd, aprova){
+    if(!currentRole) return;
+    if(qtd < solUltimoAvisoCount) solUltimoAvisoCount = qtd;
+    if(qtd > 0 && qtd > solUltimoAvisoCount){
+      solUltimoAvisoCount = qtd;
+      var old = document.getElementById('sol-aviso'); if(old) old.remove();
+      var d = document.createElement('div');
+      d.id = 'sol-aviso';
+      d.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9500;background:#111A2E;border:1px solid var(--amber);color:#EAF0FA;padding:11px 16px;border-radius:10px;font:600 13px sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:92vw;';
+      d.innerHTML = '<span>' + (aprova
+        ? (qtd === 1 ? 'Há 1 solicitação de vaga aguardando sua aprovação.' : 'Há ' + qtd + ' solicitações de vaga aguardando aprovação.')
+        : (qtd === 1 ? 'Você tem 1 solicitação devolvida para ajuste.' : 'Você tem ' + qtd + ' solicitações devolvidas para ajuste.')) + '</span>' +
+        '<button type="button" id="sol-aviso-ver" style="background:var(--teal);color:#06201c;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:700;">Ver</button>' +
+        '<button type="button" id="sol-aviso-x" aria-label="Fechar" style="background:none;border:0;color:#9fb0cc;cursor:pointer;font-size:16px;">×</button>';
+      document.body.appendChild(d);
+      document.getElementById('sol-aviso-ver').addEventListener('click', function(){
+        solFiltro = aprova ? 'pendente' : 'devolvida';
+        switchToView('solicitacoes'); renderSolicitacoes(); d.remove();
+      });
+      document.getElementById('sol-aviso-x').addEventListener('click', function(){ d.remove(); });
+    }
+  }
+  function solResetarAviso(){
+    solUltimoAvisoCount = 0; solFiltro = null;
+    var old = document.getElementById('sol-aviso'); if(old) old.remove();
+  }
+
+  // ---- Informações da vaga (lista/detalhe) ----
+  function vagaInfoHtml(v){
+    var linhas = [
+      ['Turno', v.turno ? solEsc(v.turno) : '—'],
+      ['Jornada', v.jornada ? solEsc(v.jornada) : '—'],
+      ['Salário', (typeof v.salario === 'number' && v.salario > 0) ? fmtSalario(v.salario) : '—'],
+      ['Assiduidade', fmtSimNaoPill(v.assiduidade)],
+      ['Insalubridade', fmtSimNaoPill(v.insalubridade)]
+    ];
+    if(v.tipoSolicitacao) linhas.push(['Tipo', solEsc(v.tipoSolicitacao)]);
+    if(v.solicitante) linhas.push(['Solicitada por', solEsc(v.solicitante) + (v.aprovadoPor ? ' · aprovada por ' + solEsc(v.aprovadoPor) : '')]);
+    var html = '<div style="display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;padding:2px 0 10px;border-bottom:1px solid var(--line);">';
+    linhas.forEach(function(l){ html += '<div style="color:var(--text-dim);">' + l[0] + '</div><div>' + l[1] + '</div>'; });
+    html += '</div>';
+    if((v.substituidos || []).length){
+      html += '<div style="margin-top:8px;font-size:12.5px;color:var(--text-dim);">Substituídos</div><ul style="margin:4px 0 0 16px;font-size:13px;">';
+      v.substituidos.forEach(function(s2){ html += '<li>' + solEsc(s2.nome) + (s2.motivo ? ' — ' + solEsc(s2.motivo) : '') + '</li>'; });
+      html += '</ul>';
+    }
+    return html;
+  }
 
   // ---- Registro de exclusões (tombstones) ----
   // Evita que um dado apagado "volte" quando um navegador com dados desatualizados sincroniza.
@@ -5227,6 +6167,9 @@
     var corPorClienteGestao = {};
     ordemClientesAndamento.forEach(function(cli, i){ corPorClienteGestao[cli] = CHART_PALETTE[i % CHART_PALETTE.length]; });
 
+    var detalheEl = document.getElementById('ig-vagas-detalhe');
+    if(detalheEl) detalheEl.innerHTML = vagasDetalheTabela(vagasAbertasOrdenadas(), 'tela');
+
     // ---- Gráfico: Vagas em aberto por cliente ----
     var chartAbertasEl = document.getElementById('ig-chart-abertas-cliente');
     if(chartAbertasEl){
@@ -5454,7 +6397,7 @@
         if(igRange.end && d > igRange.end) return false;
         return true;
       });
-      var recrutadoresIg = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista'; }).map(function(u){ return u.name; }).sort();
+      var recrutadoresIg = USER_ROLES.filter(function(u){ return u.role === 'assistente' || u.role === 'analista' || u.role === 'generalista'; }).map(function(u){ return u.name; }).sort();
       var linhasComDados = recrutadoresIg.map(function(nome){
         var doRecrutador = historicoIg.filter(function(h){ return h.entrevistador === nome; });
         return {
@@ -5586,7 +6529,7 @@
     if(!podeVer) return;
 
     var recrutadores = USER_ROLES
-      .filter(function(u){ return u.role === 'assistente' || u.role === 'analista'; })
+      .filter(function(u){ return u.role === 'assistente' || u.role === 'analista' || u.role === 'generalista'; })
       .map(function(u){ return u.name; })
       .sort();
 
@@ -6389,6 +7332,7 @@
   var lastKnownCloudTimestamp = 0;
   // Momento do último "Zerar" feito por um administrador — vagas pendentes mais antigas que isso não são restauradas.
   var vagasResetAt = 0;
+  var listasResetAt = 0;   // marca do último "Zerar" das demais listas (descarta gravações recentes anteriores)
 
   function genRecordId(prefix){
     return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -6410,7 +7354,9 @@
       cargosPretendidos: CARGOS_PRETENDIDOS,
       interviewCounter: interviewCounter,
       deletedIds: deletedIds,
-      vagasResetAt: vagasResetAt
+      vagasResetAt: vagasResetAt,
+      listasResetAt: listasResetAt,
+      solicitacoesData: solicitacoesData
     };
   }
 
@@ -6481,9 +7427,16 @@
     return arr.filter(function(item){ return item !== null && item !== undefined && typeof item === 'object'; });
   }
 
-  function applyAppState(s){
+  var fotoPreEnvio = null;
+  function applyAppState(s, modo){
     if(!s) return;
+    var antesProt = collectAppState();
+    // logo após um envio, só conta o que mudou DEPOIS de montar o que foi enviado (a cópia local antiga,
+    // trocada pela mesclagem, não é uma alteração do usuário)
+    var sujosProt = itensSujos(antesProt, (modo === 'put' && fotoPreEnvio) ? fotoPreEnvio : null);
     var vagasAntes = vagasData;
+    var solAntes = solicitacoesData;
+    if(s.solicitacoesData) solicitacoesData = normalizeSolicitacoes(s.solicitacoesData);
     if(s.vagasData) vagasData = normalizeVagasData(s.vagasData);
     if(s.clientesData) clientesData = normalizeClientesData(s.clientesData);
     if(s.candidatesData) candidatesData = normalizeCandidatesData(s.candidatesData);
@@ -6509,7 +7462,10 @@
     if(typeof s.interviewCounter === 'number') interviewCounter = Math.max(interviewCounter, s.interviewCounter);
     if(s.deletedIds) deletedIds = mergeDeletedIds(deletedIds, s.deletedIds);
     if(typeof s.vagasResetAt === 'number') vagasResetAt = Math.max(vagasResetAt, s.vagasResetAt);
+    if(typeof s.listasResetAt === 'number') listasResetAt = Math.max(listasResetAt, s.listasResetAt);
     if(s.vagasData) reconciliarVagasAoAplicar(vagasAntes);
+    if(s.solicitacoesData || vagasResetAt > 0) reconciliarSolicitacoesAoAplicar(solAntes);
+    reconciliarListasProtegidas(s, modo, sujosProt, antesProt);
     migrarNomeEntrevistador();
     renderAuditLog();
   }
@@ -6543,12 +7499,32 @@
     var pend = getVagasPend();
     for(var i = 0; i < pend.length; i++){
       var e = pend[i];
+      if(e.id.indexOf('sol:') === 0){
+        if(e.ts < resetAt) continue;
+        var solId = e.id.slice(4);
+        var solLocal = solicitacoesData.find(function(x){ return x.id === solId; });
+        if(!solLocal) continue;
+        var solNuvem = (estadoNuvem.solicitacoesData || []).find(function(x){ return x && x.id === solId; });
+        if(!solNuvem || solVence(solLocal, solNuvem)) return true;
+        continue;
+      }
       if(e.ts < resetAt || tombLocal[e.id] || naNuvem[e.id]) continue;
       if(vagasData.some(function(v){ return vagaId(v) === e.id; })) return true;
     }
     // exclusões que fizemos e a nuvem não registrou (só vale se a vaga ainda está lá)
     for(var id in tombLocal){
       if(naNuvem[id] && !tombNuvem[id]) return true;
+    }
+    // idem para as demais listas: excluímos um item, mas a nuvem ainda o tem e não registrou a exclusão
+    // (gravação simultânea de outro usuário apagou o nosso registro de exclusão)
+    for(var ci = 0; ci < COLS_PROT.length; ci++){
+      var col = COLS_PROT[ci];
+      if(!col.tomb || !(deletedIds[col.tomb] || []).length) continue;
+      var tn = {}; ((estadoNuvem.deletedIds && estadoNuvem.deletedIds[col.tomb]) || []).forEach(function(k){ tn[k] = true; });
+      var tl = {}; (deletedIds[col.tomb] || []).forEach(function(k){ tl[k] = true; });
+      var achou = false;
+      porItemProt(col, estadoNuvem[col.n], function(k){ if(tl[k] && !tn[k]) achou = true; });
+      if(achou) return true;
     }
     return false;
   }
@@ -6602,8 +7578,11 @@
   function stampAndPut(state){
     var ts = Date.now() + Math.random();   // fração aleatória: dois salvamentos no mesmo milissegundo não geram carimbos iguais
     state._meta = {lastUpdated: ts};
+    var fotoEnviada = fotoDe(state);   // resumo do que está sendo enviado AGORA (edições feitas durante o envio ficam de fora)
     return cloudPut(state).then(function(){
       lastKnownCloudTimestamp = ts;
+      registrarRecentes(fotoEnviada);
+      salvarBaseline(fotoEnviada);
       return state;
     });
   }
@@ -6612,11 +7591,202 @@
   // (é sempre a versão mais recente confirmada); itens que só existem localmente (recém-criados)
   // são preservados. A mudança específica que o usuário está fazendo é sempre reaplicada
   // DEPOIS dessa mesclagem (dentro de safeDeleteAndSync), então ela nunca se perde.
+  // Em conflito (mesmo item nos dois lados) vence a cópia com o carimbo "_u" mais recente (a última
+  // alteração de verdade); sem carimbo ou empate, vale a da nuvem.
+  function escolherItemMaisRecente(cl, lo){
+    if(!cl) return lo;
+    if(!lo) return cl;
+    return ((lo._u || 0) > (cl._u || 0)) ? lo : cl;
+  }
   function mergeArraysByKey(cloudArr, localArr, keyFn){
     var map = {};
     (localArr||[]).forEach(function(item){ map[keyFn(item)] = item; });
-    (cloudArr||[]).forEach(function(item){ map[keyFn(item)] = item; });
+    (cloudArr||[]).forEach(function(item){ var k = keyFn(item); map[k] = escolherItemMaisRecente(item, map[k]); });
     return Object.keys(map).map(function(k){ return map[k]; });
+  }
+
+  // ---- Proteção contra perda de dados nas demais listas (candidatos, entrevistas, etc.) ----
+  // Guarda uma "foto" (resumo de cada item) do último estado confirmado com a nuvem. Tudo que difere
+  // dessa foto é uma alteração ainda não confirmada: ela recebe carimbo de data (_u), nunca é
+  // descartada quando a resposta da nuvem chega e é reenviada se a nuvem não a tiver.
+  var BASE_KEY = 'painelrh_base_v1';
+  var COLS_PROT = [
+    {n:'candidatesData', mapa:true, tomb:'candidates'},
+    {n:'interviewsData', key:function(i){ return i.id; }, tomb:'interviews'},
+    {n:'reprovadosData', key:function(i){ return i.id; }, tomb:'reprovados'},
+    {n:'talentBankData', key:function(i){ return i.id; }, tomb:'talentBank'},
+    {n:'interviewsHistoryData', key:function(i){ return i.id; }},
+    {n:'retornoData', key:function(i){ return i.id; }, tomb:'retorno'},
+    {n:'custosExameData', key:function(i){ return i.id; }, tomb:'custos'},
+    {n:'clientesData', key:function(c){ return c.nome ? String(c.nome).toLowerCase() : null; }, tomb:'clientes'},
+    {n:'auditLog', key:function(i){ return i.id; }}
+  ];
+  var baselineHash = (function(){ try{ var b = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); return (b && typeof b === 'object') ? b : null; }catch(e){ return null; } })();
+  function canonStr(v){
+    if(v === null || v === undefined) return '';
+    if(Array.isArray(v)) return '[' + v.map(function(x){ var t = canonStr(x); return t === '' ? 'null' : t; }).join(',') + ']';
+    if(typeof v === 'object'){
+      var out = [];
+      Object.keys(v).sort().forEach(function(k){
+        if(k === '_u') return;
+        var t = canonStr(v[k]);
+        if(t === '' || t === '[]' || t === '{}') return;   // o Firebase descarta vazios: ignorar para comparar igual
+        out.push(JSON.stringify(k) + ':' + t);
+      });
+      return '{' + out.join(',') + '}';
+    }
+    return JSON.stringify(v);
+  }
+  function hashItem(it){
+    var t = canonStr(it), h1 = 5381, h2 = 52711;
+    for(var i = 0; i < t.length; i++){ var c = t.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) + c) >>> 0; }
+    return h1.toString(36) + '.' + h2.toString(36) + '.' + t.length;
+  }
+  // O resumo é calculado sobre o item NORMALIZADO (a nuvem devolve itens sem os campos padrão): sem isso,
+  // tudo que veio da nuvem pareceria "alterado por nós".
+  function hashProt(c, it){
+    var x = it;
+    try{
+      if(c.n === 'candidatesData'){ var o = {}; o.k = it; x = normalizeCandidatesData(o).k; }
+      else if(c.n === 'clientesData'){ x = normalizeClientesData([it])[0] || it; }
+    }catch(e){ x = it; }
+    return hashItem(x);
+  }
+  function porItemProt(c, val, fn){
+    if(c.mapa){ Object.keys(val || {}).forEach(function(k){ if(val[k] && typeof val[k] === 'object') fn(k, val[k]); }); return; }
+    (Array.isArray(val) ? val : []).forEach(function(it){
+      if(!it || typeof it !== 'object') return;
+      var k = c.key(it);
+      fn((k === undefined || k === null || k === '') ? '#' + hashItem(it) : String(k), it);
+    });
+  }
+  function fotoDe(st){
+    var out = {};
+    COLS_PROT.forEach(function(c){ var h = {}; porItemProt(c, st[c.n], function(k, it){ h[k] = hashProt(c, it); }); out[c.n] = h; });
+    return out;
+  }
+  // Gravações recentes: quando dois usuários gravam o banco inteiro quase juntos, a última gravação
+  // apaga a da outra pessoa mesmo dando "sucesso". Guardamos por alguns minutos o que ESTE navegador
+  // gravou para conferir na próxima leitura se continua lá — e regravar se tiver sumido.
+  var REC_KEY = 'painelrh_rec_v1', REC_TTL = 10 * 60 * 1000;
+  function lerRecentes(){
+    try{
+      var r = JSON.parse(localStorage.getItem(REC_KEY) || '{}'), agora = Date.now(), out = {};
+      Object.keys(r || {}).forEach(function(n){
+        Object.keys(r[n] || {}).forEach(function(k){
+          var e = r[n][k];
+          if(e && (agora - e.ts) < REC_TTL && e.ts >= (listasResetAt || 0)){ (out[n] = out[n] || {})[k] = e; }
+        });
+      });
+      return out;
+    }catch(e){ return {}; }
+  }
+  function gravarRecentes(r){ try{ localStorage.setItem(REC_KEY, JSON.stringify(r)); }catch(e){} }
+  function registrarRecentes(foto){
+    var r = lerRecentes(), agora = Date.now();
+    COLS_PROT.forEach(function(c){
+      var base = (baselineHash && baselineHash[c.n]) || {};
+      Object.keys(foto[c.n] || {}).forEach(function(k){
+        if(base[k] !== foto[c.n][k]){ (r[c.n] = r[c.n] || {})[k] = {h: foto[c.n][k], ts: agora}; }
+      });
+    });
+    gravarRecentes(r);
+  }
+  function salvarBaseline(foto){
+    baselineHash = foto;
+    try{ localStorage.setItem(BASE_KEY, JSON.stringify(foto)); }catch(e){}
+  }
+  // Itens locais novos ou alterados desde o último estado confirmado
+  function itensSujos(st, contra){
+    var sujos = [], ref = contra || baselineHash;
+    if(!ref) return sujos;
+    COLS_PROT.forEach(function(c){
+      var base = ref[c.n] || {};
+      porItemProt(c, st[c.n], function(k, it){ if(base[k] !== hashProt(c, it)) sujos.push({c:c, k:k, it:it}); });
+    });
+    return sujos;
+  }
+  function temItensSujos(){ return itensSujos(collectAppState()).length > 0; }
+  function carimbarSujos(){
+    itensSujos(collectAppState()).forEach(function(d){ d.it._u = Date.now() + Math.random(); });
+  }
+  function colocarItemProt(c, k, it){
+    if(c.mapa){ candidatesData[k] = it; return; }
+    var arr = window.__protArr(c.n), i = -1;
+    for(var j = 0; j < arr.length; j++){ var kk = c.key(arr[j]); if(String(kk === undefined || kk === null ? '' : kk) === k){ i = j; break; } }
+    if(i === -1) arr.push(it); else arr[i] = it;
+  }
+  window.__protArr = function(n){
+    return n === 'interviewsData' ? interviewsData : n === 'reprovadosData' ? reprovadosData : n === 'talentBankData' ? talentBankData :
+      n === 'interviewsHistoryData' ? interviewsHistoryData : n === 'retornoData' ? retornoData : n === 'custosExameData' ? custosExameData :
+      n === 'clientesData' ? clientesData : auditLog;
+  };
+  // Depois de trocar as listas pelo que veio da nuvem: tira o que foi excluído, devolve as alterações
+  // locais ainda não confirmadas e atualiza a "foto" do último estado confirmado.
+  function reconciliarListasProtegidas(s, modo, sujos, antesSt){
+    var st = collectAppState(), presentes = {};
+    // gravações recentes deste navegador que a leitura da nuvem pode ter perdido (gravação simultânea)
+    if(modo === 'fetch' && antesSt){
+      var ja = {}; (sujos || []).forEach(function(d){ ja[d.c.n + '|' + d.k] = true; });
+      var rec = lerRecentes();
+      COLS_PROT.forEach(function(c){
+        var porK = rec[c.n]; if(!porK) return;
+        porItemProt(c, antesSt[c.n], function(k, it){
+          if(porK[k] && !ja[c.n + '|' + k]){ (sujos = sujos || []).push({c:c, k:k, it:it}); }
+        });
+      });
+    }
+    COLS_PROT.forEach(function(c){ presentes[c.n] = !!s[c.n]; });
+    // exclusões registradas valem sempre
+    COLS_PROT.forEach(function(c){
+      if(!c.tomb || !presentes[c.n]) return;
+      var t = {}; (deletedIds[c.tomb] || []).forEach(function(k){ t[k] = true; });
+      if(c.mapa){ Object.keys(candidatesData).forEach(function(k){ if(t[k]) delete candidatesData[k]; }); }
+      else {
+        var f = window.__protArr(c.n).filter(function(it){ var k = c.key(it); return !t[k]; });
+        if(c.n === 'interviewsData') interviewsData = f; else if(c.n === 'reprovadosData') reprovadosData = f;
+        else if(c.n === 'talentBankData') talentBankData = f; else if(c.n === 'retornoData') retornoData = f;
+        else if(c.n === 'custosExameData') custosExameData = f; else if(c.n === 'clientesData') clientesData = f;
+      }
+    });
+    var foto = fotoDe(collectAppState());
+    COLS_PROT.forEach(function(c){ if(!presentes[c.n]) foto[c.n] = fotoDe(st)[c.n]; });
+    // devolve o que o usuário alterou/criou e ainda não estava confirmado
+    var tombs = {};
+    COLS_PROT.forEach(function(c){ if(c.tomb){ var t = {}; (deletedIds[c.tomb] || []).forEach(function(k){ t[k] = true; }); tombs[c.n] = t; } });
+    var restaurados = {};
+    (sujos || []).forEach(function(d){
+      var c = d.c;
+      if(!presentes[c.n]) return;
+      if(tombs[c.n] && tombs[c.n][d.k]) return;
+      var atual = foto[c.n][d.k];
+      if(atual === undefined){ colocarItemProt(c, d.k, d.it); restaurados[c.n + '|' + d.k] = true; return; }
+      var hl = hashProt(c, d.it);
+      if(atual === hl) return;
+      var base = baselineHash && baselineHash[c.n] && baselineHash[c.n][d.k];
+      var inc = null;
+      porItemProt(c, collectAppState()[c.n], function(k, it){ if(k === d.k) inc = it; });
+      if(base === atual || (d.it._u || 0) >= ((inc && inc._u) || 0)){ colocarItemProt(c, d.k, d.it); restaurados[c.n + '|' + d.k] = true; }
+    });
+    // Tudo que veio da nuvem e substituiu a cópia local é, por definição, "confirmado": entra na foto
+    // do último estado confirmado — senão pareceria uma alteração nossa e ganharia carimbo novo
+    // (e uma cópia velha venceria a mais recente).
+    if(modo === 'merge' && baselineHash){
+      var antesFoto = fotoDe(antesSt), nova = JSON.parse(JSON.stringify(baselineHash));
+      COLS_PROT.forEach(function(c){
+        if(!presentes[c.n]) return;
+        nova[c.n] = nova[c.n] || {};
+        Object.keys(foto[c.n]).forEach(function(k){
+          if(restaurados[c.n + '|' + k]) return;
+          if(foto[c.n][k] !== antesFoto[c.n][k]) nova[c.n][k] = foto[c.n][k];
+        });
+        Object.keys(antesFoto[c.n]).forEach(function(k){
+          if(foto[c.n][k] === undefined && !restaurados[c.n + '|' + k]) delete nova[c.n][k];
+        });
+      });
+      salvarBaseline(nova);
+    }
+    if(modo === 'fetch') salvarBaseline(foto);
   }
 
   function vagaKey(v){ return v.cliente+'|'+v.cargo+'|'+v.cidade; }
@@ -6706,7 +7876,8 @@
     if(!cloud) return local;
     var mergedDel = mergeDeletedIds(cloud.deletedIds, local.deletedIds);
 
-    var candidatesMerged = Object.assign({}, local.candidatesData||{}, cloud.candidatesData||{});
+    var candidatesMerged = Object.assign({}, local.candidatesData||{});
+    Object.keys(cloud.candidatesData||{}).forEach(function(id){ candidatesMerged[id] = escolherItemMaisRecente(cloud.candidatesData[id], candidatesMerged[id]); });
     (mergedDel.candidates||[]).forEach(function(id){ delete candidatesMerged[id]; });
 
     return {
@@ -6724,7 +7895,9 @@
       cargosPretendidos: mergeCargos(cloud.cargosPretendidos, local.cargosPretendidos),
       interviewCounter: Math.max(cloud.interviewCounter||0, local.interviewCounter||0),
       deletedIds: mergedDel,
-      vagasResetAt: Math.max(cloud.vagasResetAt||0, local.vagasResetAt||0)
+      vagasResetAt: Math.max(cloud.vagasResetAt||0, local.vagasResetAt||0),
+      listasResetAt: Math.max(cloud.listasResetAt||0, local.listasResetAt||0),
+      solicitacoesData: mergeSolicitacoes(cloud.solicitacoesData, local.solicitacoesData)
     };
   }
 
@@ -6782,7 +7955,8 @@
         cloud = cloud || {};
         // Vagas que este navegador criou e que sumiram da nuvem (gravação simultânea de outro usuário)
         var reenviar = localTemAlgoQueNuvemNaoTem(cloud);
-        applyAppState(cloud);
+        applyAppState(cloud, 'fetch');
+        reenviar = reenviar || temItensSujos();
         renderAllViews();
         saveLocalCache(collectAppState());
         cloudLastSync = new Date();
@@ -6798,7 +7972,7 @@
     }
 
     return cloudGetTimestamp().then(function(remoteTs){
-      if(remoteTs && remoteTs === lastKnownCloudTimestamp && !temVagasPendentes()){
+      if(remoteTs && remoteTs === lastKnownCloudTimestamp && !temVagasPendentes() && !temItensSujos()){
         // Nada mudou na nuvem desde a última vez — não precisa baixar tudo de novo. Mas ainda
         // checamos se o dia virou, pra seções que dependem só da data (não de dados na nuvem).
         verificarMudancaDeDia();
@@ -6819,13 +7993,18 @@
 
   function pushToCloud(){
     setSyncIndicator('syncing', 'Salvando...');
+    carimbarSujos();
     var local = collectAppState();
 
     function mesclarComNuvemCompleta(){
       return cloudGet().then(function(cloud){
-        var merged = buildMergedState(cloud, local);
+        // estado local ATUAL (não a cópia tirada antes da leitura): inclui o que foi alterado durante a espera
+        carimbarSujos();
+        var localAgora = collectAppState();
+        fotoPreEnvio = fotoDe(localAgora);
+        var merged = buildMergedState(cloud, localAgora);
         return stampAndPut(merged).then(function(){
-          applyAppState(merged);
+          applyAppState(merged, 'put');
           renderAllViews();
           concluirEnvio(merged);
           saveLocalCache(collectAppState());
@@ -6838,8 +8017,11 @@
     return cloudGetTimestamp().then(function(remoteTs){
       if(remoteTs && remoteTs === lastKnownCloudTimestamp){
         // Nossa cópia local já está em dia com a nuvem — não precisa buscar tudo antes de gravar.
+        carimbarSujos();
+        local = collectAppState();
+        fotoPreEnvio = fotoDe(local);
         return stampAndPut(local).then(function(){
-          applyAppState(local);
+          applyAppState(local, 'put');
           renderAllViews();
           concluirEnvio(local);
           saveLocalCache(collectAppState());
@@ -6858,8 +8040,12 @@
 
   // Após enviar: se o usuário criou/excluiu uma vaga ENQUANTO o envio estava em andamento, ela não
   // estava no que foi enviado — mantém a pendência e envia de novo, em vez de dá-la como resolvida.
+  var reenvios = 0;
   function concluirEnvio(enviado){
-    if(localTemAlgoQueNuvemNaoTem(enviado)){
+    var sujo = temItensSujos();
+    if(sujo && reenvios >= 3) sujo = false;   // freio: nunca entra em laço de reenvio
+    reenvios = sujo ? reenvios + 1 : 0;
+    if(localTemAlgoQueNuvemNaoTem(enviado) || sujo){
       markPendingChanges();
       setTimeout(function(){ if(!cloudSyncBusy) pushToCloud(); }, 50);
     } else {
@@ -6957,6 +8143,7 @@
   // no próximo merge, do mesmo jeito que acontecia no bug do "Zerar tudo").
   function safeDeleteAndSync(applyDeletion){
     setSyncIndicator('syncing', 'Salvando...');
+    carimbarSujos();
     return cloudGetTimestamp().then(function(remoteTs){
       if(remoteTs && remoteTs === lastKnownCloudTimestamp){
         // Já sabemos que nosso estado local está igual ao da nuvem — aplica a mudança direto,
@@ -6967,7 +8154,7 @@
       }
       return cloudGet().then(function(cloud){
         var merged = buildMergedState(cloud, collectAppState());
-        applyAppState(merged);
+        applyAppState(merged, 'merge');
         applyDeletion();
         renderAllViews();
         return forceOverwriteCloud();
@@ -6985,6 +8172,7 @@
 
   function forceOverwriteCloud(){
     setSyncIndicator('syncing', 'Salvando...');
+    carimbarSujos();
     var local = collectAppState();
     return stampAndPut(local).then(function(){
       clearPendingChanges();
@@ -7022,6 +8210,7 @@
     renderIndicadoresPeriodo();
     renderAcompanhamento();
     renderIndicadoresGestao();
+    renderSolicitacoes();
     renderAlertsCenter();
     populateEpcCargoSelect();
   }
