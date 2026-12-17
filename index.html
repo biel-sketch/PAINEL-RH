@@ -1967,7 +1967,7 @@
           </div>
           <div class="form-field">
             <label for="nv-qtd">Qtd de vagas</label>
-            <input type="number" id="nv-qtd" min="1" value="1" required>
+            <input type="number" id="nv-qtd" min="1" max="50" value="1" required>
           </div>
         </div>
         <div class="form-field">
@@ -1976,6 +1976,14 @@
             <option value="">Selecione...</option>
             <option value="Substituição">Substituição</option>
             <option value="Aumento de quadro">Aumento de quadro</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="nv-macro">Macro área</label>
+          <select id="nv-macro" required>
+            <option value="">Selecione...</option>
+            <option value="Diretoria Adm e Financeira">Diretoria Adm e Financeira</option>
+            <option value="Diretoria Operacional e Comercial">Diretoria Operacional e Comercial</option>
           </select>
         </div>
         <div id="nv-subst-box" style="display:none;"></div>
@@ -2154,7 +2162,7 @@
   // ninguém continua usando uma versão antiga (que poderia sobrescrever dados na nuvem).
   // Ao publicar uma nova versão, TROQUE o valor de BUILD_CARREGADO (ex.: 2026-12-17-1).
   (function(){
-    var BUILD_CARREGADO = '2026-12-16-3', ultimaAcao = Date.now(), avisado = false;
+    var BUILD_CARREGADO = '2026-12-16-7', ultimaAcao = Date.now(), avisado = false;
     ['click','keydown','input'].forEach(function(ev){ document.addEventListener(ev, function(){ ultimaAcao = Date.now(); }, true); });
     function mostrarFaixa(){
       if(avisado) return; avisado = true;
@@ -2184,8 +2192,8 @@
   // Mapeamento de usuário (o que a pessoa digita) -> e-mail real no Firebase Auth, nome de exibição e perfil.
   // As SENHAS não ficam mais aqui — elas são validadas pelo próprio Firebase Authentication.
   var USER_ROLES = [
-    {user:'debora', email:'debora@loginserv.com.br', name:'Debora', role:'diretor'},
-    {user:'henrique', email:'henrique@loginserv.com.br', name:'Henrique', role:'diretor'},
+    {user:'debora', email:'debora@loginserv.com.br', name:'Debora', role:'diretor', macroArea:'Diretoria Operacional e Comercial'},
+    {user:'henrique', email:'henrique@loginserv.com.br', name:'Henrique', role:'diretor', macroArea:'Diretoria Adm e Financeira'},
     {user:'carol', email:'carol@loginserv.com.br', name:'Carol', role:'administrador'},
     {user:'gabriel', email:'gabriel@loginserv.com.br', name:'Gabriel', role:'administrador'},
     {user:'simone', email:'simone@loginserv.com.br', name:'Simone', role:'operacional'},
@@ -2195,7 +2203,7 @@
     {user:'marilia', email:'dp.3@loginserv.com.br', name:'Marilia', role:'dp'},
     {user:'elaine silva', email:'rh@loginserv.com.br', name:'Elaine Silva', role:'analista'},
     {user:'giovana', email:'rh.2@loginserv.com.br', name:'Giovana', role:'analista'},
-    {user:'marcella', email:'rh.1@loginserv.com.br', name:'Marcella', role:'generalista'},
+    {user:'marcela', email:'rh.1@loginserv.com.br', name:'Marcela', role:'generalista'},
     {user:'leonardo', email:'dp.2@loginserv.com.br', name:'Leonardo', role:'dp'},
     {user:'renata', email:'rh.3@loginserv.com.br', name:'Renata', role:'assistente'},
     {user:'comercial', email:'comercial@loginserv.com.br', name:'Comercial', role:'comercial'},
@@ -2234,10 +2242,12 @@
   }
   var currentRole = null;
   var currentUser = null;
+  var currentMacroArea = '';   // macro área do Diretor logado (quem aprova as solicitações dela)
 
   function completeLogin(userRole, displayName){
     currentRole = rolePermissions[userRole.role];
     currentUser = displayName;
+    currentMacroArea = userRole.macroArea || '';
 
     document.getElementById('role-avatar').textContent = currentRole.initials;
     document.getElementById('role-name').textContent = displayName;
@@ -2495,7 +2505,7 @@
     var body = '';
     if(vaga.obs){
       body += '<div class="vd-section"><div class="vd-section-head"><span class="vd-section-title">Observação</span></div>'+
-        '<div style="font-size:12.5px;color:var(--text-dim);white-space:pre-wrap;line-height:1.5;padding:2px 0 4px;">'+vaga.obs+'</div></div>';
+        '<div style="font-size:12.5px;color:var(--text-dim);white-space:pre-wrap;line-height:1.5;padding:2px 0 4px;">'+solEsc(vaga.obs)+'</div></div>';
     }
     body += vdSectionHtml('Vagas fechadas', vaga.hired, function(c, idx){ return vdHiredCandidateHtml(c, idx); });
     body += vdSectionHtml('Aprovados', aprovados, function(c){ return vdCandidateHtml(c); });
@@ -2763,9 +2773,9 @@
       }
       var slaCellClass = daysOpen === null ? '' : (daysOpen >= VAGA_SLA_DAYS ? ' style="color:var(--red);font-weight:600;"' : ' style="color:var(--teal);"');
       tr.innerHTML =
-        '<td>'+v.cliente+'</td>'+
-        '<td>'+v.cargo+'</td>'+
-        '<td>'+v.cidade+'</td>'+
+        '<td>'+solEsc(v.cliente)+'</td>'+
+        '<td>'+solEsc(v.cargo)+'</td>'+
+        '<td>'+solEsc(v.cidade)+'</td>'+
         '<td class="mono">'+(v.turno ? solEsc(v.turno) : '—')+'</td>'+
         '<td class="mono">'+(v.jornada ? solEsc(v.jornada) : '—')+'</td>'+
         '<td class="mono">'+(typeof v.salario === 'number' && v.salario > 0 ? fmtSalario(v.salario) : '—')+'</td>'+
@@ -2821,7 +2831,7 @@
       tbody.appendChild(tr);
     });
     if(!anyOpen){
-      tbody.innerHTML = '<tr><td colspan="9" class="kanban-empty">Nenhuma vaga em aberto para esse filtro.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="14" class="kanban-empty">Nenhuma vaga em aberto para esse filtro.</td></tr>';
     }
     updateVagasStats();
     renderVagasFechadas();
@@ -3494,7 +3504,7 @@
     return partes.concat(central, [fim]);
   }
   function xlsxEsc(t){
-    return String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    return String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').slice(0, 32000)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
   function xlsxCol(n){ var s = ''; n++; while(n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -4008,7 +4018,7 @@
           var rowsSemNinguem = vagasSemNinguem.map(function(v){
             var faltantes = v.qtd - v.hired.length;
             var fechadasAqui = fechadasPorCargoCidade[v.cargo+'::::'+(v.cidade||'—')] || 0;
-            return '<tr><td>'+v.cargo+'</td><td>'+(v.cidade||'—')+'</td><td class="mono">'+faltantes+'</td><td class="mono">0</td><td class="mono">'+fechadasAqui+'</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">—</td><td class="mono">—</td><td><span class="rp-tag danger">Sem ninguém ainda</span></td></tr>';
+            return '<tr><td>'+solEsc(v.cargo)+'</td><td>'+solEsc(v.cidade||'—')+'</td><td class="mono">'+faltantes+'</td><td class="mono">0</td><td class="mono">'+fechadasAqui+'</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">—</td><td class="mono">—</td><td><span class="rp-tag danger">Sem ninguém ainda</span></td></tr>';
           }).join('');
 
           var rowsHtml = rowsComAndamento + rowsSemNinguem;
@@ -4092,7 +4102,7 @@
           var diasAberta = diasUteisDesde(v.createdAt);
           var slaTexto = diasAberta === null ? '—' : diasAberta+'d';
           var slaTag = diasAberta !== null && diasAberta >= VAGA_SLA_DAYS ? ' <span class="rp-tag danger">⚠</span>' : '';
-          return '<tr><td>'+v.cliente+(v.urgente?' <span class="rp-tag danger">Urgente</span>':'')+'</td><td>'+v.cargo+'</td><td>'+(v.cidade||'—')+'</td><td>'+faltantes+'</td><td class="mono">'+slaTexto+slaTag+'</td></tr>';
+          return '<tr><td>'+solEsc(v.cliente)+(v.urgente?' <span class="rp-tag danger">Urgente</span>':'')+'</td><td>'+solEsc(v.cargo)+'</td><td>'+solEsc(v.cidade||'—')+'</td><td>'+faltantes+'</td><td class="mono">'+slaTexto+slaTag+'</td></tr>';
         }).join('') + '</tbody></table>';
     var totalVagasFaltantes = vagasAbertas.reduce(function(s,v){ return s + (v.qtd - (v.hired?v.hired.length:0)); }, 0);
     var titulo = 'Vagas em aberto ('+vagasAbertas.length+' vaga(s) · '+totalVagasFaltantes+' posição(ões) faltando)';
@@ -4353,6 +4363,7 @@
     retornoData = [];
     custosExameData = [];
     vagasResetAt = Date.now(); setVagasPend([]);
+    listasResetAt = Date.now(); gravarRecentes({});
     deletedIds.vagas = []; deletedIds.interviews = []; deletedIds.candidates = [];
     deletedIds.reprovados = []; deletedIds.talentBank = []; deletedIds.retorno = []; deletedIds.hiredPeople = []; deletedIds.custos = [];
     renderAllViews();
@@ -4495,10 +4506,10 @@
     cancelada:'Cancelada pelo solicitante'
   };
   var SOL_COR = {pendente:'amber', devolvida:'amber', aprovada:'teal', recusada:'red', cancelada:'red'};
-  var SOL_LABEL_CAMPO = {cliente:'Cliente', cargo:'Cargo', cidade:'Cidade', qtd:'Qtd de vagas', tipo:'Tipo de solicitação', turno:'Turno', salario:'Salário', jornada:'Jornada', assiduidade:'Assiduidade', insalubridade:'Insalubridade', obs:'Observação', substituidos:'Substituídos'};
+  var SOL_LABEL_CAMPO = {cliente:'Cliente', cargo:'Cargo', cidade:'Cidade', qtd:'Qtd de vagas', tipo:'Tipo de solicitação', macroArea:'Macro área', turno:'Turno', salario:'Salário', jornada:'Jornada', assiduidade:'Assiduidade', insalubridade:'Insalubridade', obs:'Observação', substituidos:'Substituídos'};
 
   function solEsc(t){
-    return String(t === undefined || t === null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(t === undefined || t === null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
   function fmtSalario(n){
     return 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -4613,14 +4624,36 @@
   // ---- Permissões ----
   function podeAprovarVagas(){ return !!(currentRole && currentRole.aprovaVagas); }
   function podeSolicitarVagas(){ return !!(currentRole && currentRole.editVagas); }
+  var MACRO_AREAS = ['Diretoria Adm e Financeira', 'Diretoria Operacional e Comercial'];
+  function ehDiretor(){ return !!currentRole && currentRole === rolePermissions.diretor; }
+  // Quem decide uma solicitação: o Diretor da macro área escolhida OU qualquer Administrador.
+  // (Solicitações antigas, sem macro área, qualquer Diretor ou Administrador.)
+  function podeDecidirSol(sol){
+    if(!podeAprovarVagas() || !sol) return false;
+    if(!ehDiretor()) return true;   // Administrador aprova qualquer macro área
+    var area = sol.dados && sol.dados.macroArea;
+    return !area || currentMacroArea === area;
+  }
+  // A vaga abre direto (sem aprovação) para o Administrador e para o Diretor da própria macro área
+  function abreDireto(macroArea){
+    if(!podeAprovarVagas()) return false;
+    if(!ehDiretor()) return true;
+    return !!macroArea && currentMacroArea === macroArea;
+  }
   function solVisiveis(){
-    if(podeAprovarVagas()) return solicitacoesData.slice();
-    return solicitacoesData.filter(function(x){ return x.solicitante === currentUser; });
+    if(!podeAprovarVagas()) return solicitacoesData.filter(function(x){ return x.solicitante === currentUser; });
+    if(!ehDiretor()) return solicitacoesData.slice();   // Administrador acompanha todas
+    return solicitacoesData.filter(function(x){
+      var a = x.dados && x.dados.macroArea;
+      return !a || a === currentMacroArea || x.solicitante === currentUser;
+    });
   }
 
   // ---- Formulário (nova solicitação / editar / revisar) ----
   var nvModo = 'nova';
   var nvSolId = null;
+  var nvSolRevAberta = null;       // revisão da solicitação quando o formulário foi aberto
+  var nvSolLegadoSemArea = false;   // solicitação antiga (sem macro área) sendo revisada
   var nvSubstCache = {nomes:[], motivos:[]};
 
   function nvLerSubstDoDom(){
@@ -4654,6 +4687,21 @@
   document.getElementById('nv-tipo').addEventListener('change', nvRenderSubst);
   document.getElementById('nv-qtd').addEventListener('input', nvRenderSubst);
 
+  // No modo "nova" o texto/botão dependem da macro área escolhida (abre direto ou vai para o diretor da área)
+  function nvAtualizarBotaoNova(){
+    if(nvModo !== 'nova') return;
+    var m = document.getElementById('nv-macro').value;
+    var sub = document.getElementById('nv-subtitle'), btn = document.getElementById('nv-submit-btn');
+    if(m && abreDireto(m)){
+      sub.textContent = 'Como ' + currentRole.label + (ehDiretor() ? ' dessa macro área' : '') + ', a vaga é aberta direto, sem passar pela aprovação';
+      btn.textContent = 'Abrir vaga';
+    } else {
+      sub.textContent = m ? 'A solicitação vai para aprovação do diretor da macro área escolhida' : 'Escolha a macro área: a solicitação vai para aprovação do diretor dela';
+      btn.textContent = 'Enviar solicitação';
+    }
+  }
+  document.getElementById('nv-macro').addEventListener('change', nvAtualizarBotaoNova);
+
   function nvGarantirOpcao(selectEl, valor){
     if(!valor) return;
     var existe = false;
@@ -4678,6 +4726,7 @@
     document.getElementById('nv-cidade').value = d.cidade || '';
     document.getElementById('nv-qtd').value = d.qtd || 1;
     document.getElementById('nv-tipo').value = d.tipo || '';
+    document.getElementById('nv-macro').value = d.macroArea || '';
     var t = separarTurno(d.turno);
     document.getElementById('nv-turno-ini').value = t ? t.ini : '';
     document.getElementById('nv-turno-fim').value = t ? t.fim : '';
@@ -4701,6 +4750,7 @@
       cidade: document.getElementById('nv-cidade').value.trim(),
       qtd: parseInt(document.getElementById('nv-qtd').value, 10) || 0,
       tipo: document.getElementById('nv-tipo').value,
+      macroArea: document.getElementById('nv-macro').value,
       assiduidade: document.getElementById('nv-assid').value,
       insalubridade: document.getElementById('nv-insal').value,
       obs: document.getElementById('nv-obs').value.trim(),
@@ -4713,8 +4763,9 @@
     if(!d.cliente) return {erro:'Selecione o cliente.'};
     if(!d.cargo || d.cargo === '__new__') return {erro:'Selecione o cargo.'};
     if(!d.cidade) return {erro:'Informe a cidade.'};
-    if(d.qtd < 1) return {erro:'A quantidade de vagas deve ser pelo menos 1.'};
+    if(d.qtd < 1 || d.qtd > 50) return {erro:'A quantidade de vagas deve ser de 1 a 50.'};
     if(d.tipo !== 'Substituição' && d.tipo !== 'Aumento de quadro') return {erro:'Selecione o tipo de solicitação (Substituição ou Aumento de quadro).'};
+    if(MACRO_AREAS.indexOf(d.macroArea) === -1 && !(nvModo === 'revisar' && !d.macroArea && nvSolLegadoSemArea)) return {erro:'Selecione a macro área.'};
     if(d.tipo === 'Substituição'){
       for(var i = 0; i < d.qtd; i++){
         var nEl = document.getElementById('nv-subst-nome-' + i);
@@ -4748,6 +4799,8 @@
   function abrirFormSolicitacao(modo, sol){
     nvModo = modo;
     nvSolId = sol ? sol.id : null;
+    nvSolLegadoSemArea = !!(sol && !(sol.dados && sol.dados.macroArea));
+    nvSolRevAberta = sol ? (sol.rev || 0) : null;
     var info = document.getElementById('nv-sol-info');
     var titulo = document.getElementById('nv-title'), sub = document.getElementById('nv-subtitle');
     var btnSubmit = document.getElementById('nv-submit-btn');
@@ -4755,16 +4808,14 @@
     devolver.style.display = 'none'; recusar.style.display = 'none';
     info.style.display = 'none'; info.innerHTML = '';
     nvPreencher(sol ? sol.dados : null);
+    document.getElementById('nv-macro').disabled = (modo === 'revisar');   // quem aprova não troca a macro área
     if(modo === 'nova'){
       if(podeAprovarVagas()){
         titulo.textContent = 'Nova vaga';
-        sub.textContent = 'Como ' + currentRole.label + ', a vaga é aberta direto, sem passar pela aprovação';
-        btnSubmit.textContent = 'Abrir vaga';
       } else {
         titulo.textContent = 'Solicitar vaga';
-        sub.textContent = 'A solicitação vai para aprovação de um Diretor ou Administrador';
-        btnSubmit.textContent = 'Enviar solicitação';
       }
+      nvAtualizarBotaoNova();
     } else if(modo === 'editar'){
       titulo.textContent = 'Editar solicitação';
       sub.textContent = sol.status === 'devolvida' ? 'Ajuste o que foi pedido e reenvie para aprovação' : 'Enquanto estiver pendente você pode alterar os dados';
@@ -4855,7 +4906,7 @@
         id: vid, cliente: d.cliente, cargo: d.cargo, cidade: d.cidade, qtd: d.qtd,
         turno: d.turno, salario: d.salario, jornada: d.jornada,
         assiduidade: d.assiduidade || '', insalubridade: d.insalubridade || '',
-        tipoSolicitacao: d.tipo, substituidos: d.substituidos || [], obs: d.obs || '',
+        tipoSolicitacao: d.tipo, macroArea: d.macroArea || '', substituidos: d.substituidos || [], obs: d.obs || '',
         urgente: false, createdAt: agora,   // o SLA da vaga conta a partir da aprovação
         solicitacaoId: sol.id, solicitante: sol.solicitante, solicitadoEm: sol.createdAt, aprovadoPor: aprovador,
         hired: [],
@@ -4890,13 +4941,13 @@
       };
       solicitacoesData.push(sol);
       var msg;
-      if(podeAprovarVagas()){
+      if(abreDireto(dados.macroArea)){
         solCriarVaga(sol, currentUser || '—', true);
         solRegistrar(sol, 'Aprovada automaticamente (quem solicitou também aprova)');
         logAudit('Abriu a vaga de ' + dados.cargo + ' (' + dados.cliente + ' - ' + dados.cidade + ', ' + dados.qtd + ' vaga(s)) — ' + dados.tipo);
         msg = 'Vaga aberta.';
       } else {
-        solRegistrar(sol, 'Enviada para aprovação');
+        solRegistrar(sol, 'Enviada para aprovação', {detalhe: 'Macro área: ' + dados.macroArea});
         logAudit('Solicitou a vaga de ' + dados.cargo + ' (' + dados.cliente + ' - ' + dados.cidade + ', ' + dados.qtd + ' vaga(s)) — ' + dados.tipo);
         msg = 'Solicitação enviada para aprovação.';
       }
@@ -4907,6 +4958,7 @@
 
     if(modo === 'editar'){
       solComSincronia(solId, ['pendente', 'devolvida'], function(sol){
+        if(sol.solicitante !== currentUser){ showToast('Só quem fez a solicitação pode editá-la.'); closeNewVaga(); return; }
         var mudou = solDiff(sol.dados, dados);
         var reenvio = sol.status === 'devolvida';
         sol.dados = dados;
@@ -4922,6 +4974,8 @@
     if(modo === 'revisar'){
       if(!podeAprovarVagas()) return;
       solComSincronia(solId, ['pendente'], function(sol){
+        if(!podeDecidirSol(sol)){ showToast('Só o diretor da macro área da solicitação ou um Administrador pode decidir.'); closeNewVaga(); renderSolicitacoes(); return; }
+        if(nvSolRevAberta !== null && (sol.rev || 0) !== nvSolRevAberta){ showToast('A solicitação foi alterada por outra pessoa enquanto você revisava. Reabra para ver a versão atual.'); closeNewVaga(); renderSolicitacoes(); return; }
         var mudou = solDiff(sol.dados, dados);
         sol.dados = dados;
         solCriarVaga(sol, currentUser || '—', false);
@@ -4938,6 +4992,8 @@
     var solId = nvSolId;
     pedirMotivoSol('Devolver para ajuste', 'O solicitante poderá editar e reenviar.', 'Devolver', function(motivo){
       solComSincronia(solId, ['pendente'], function(sol){
+        if(!podeDecidirSol(sol)){ showToast('Só o diretor da macro área da solicitação pode decidir.'); closeNewVaga(); renderSolicitacoes(); return; }
+        if(nvSolRevAberta !== null && (sol.rev || 0) !== nvSolRevAberta){ showToast('A solicitação foi alterada por outra pessoa enquanto você revisava. Reabra para ver a versão atual.'); closeNewVaga(); renderSolicitacoes(); return; }
         sol.status = 'devolvida';
         solRegistrar(sol, 'Devolvida para ajuste', {motivo: motivo});
         logAudit('Devolveu para ajuste a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
@@ -4951,6 +5007,8 @@
     var solId = nvSolId;
     pedirMotivoSol('Recusar solicitação', 'A solicitação fica cancelada e não pode ser reenviada.', 'Recusar', function(motivo){
       solComSincronia(solId, ['pendente'], function(sol){
+        if(!podeDecidirSol(sol)){ showToast('Só o diretor da macro área da solicitação pode decidir.'); closeNewVaga(); renderSolicitacoes(); return; }
+        if(nvSolRevAberta !== null && (sol.rev || 0) !== nvSolRevAberta){ showToast('A solicitação foi alterada por outra pessoa enquanto você revisava. Reabra para ver a versão atual.'); closeNewVaga(); renderSolicitacoes(); return; }
         sol.status = 'recusada'; sol.decididoPor = currentUser || '—'; sol.decididoEm = new Date().toISOString();
         solRegistrar(sol, 'Recusada', {motivo: motivo});
         logAudit('Recusou a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
@@ -4963,6 +5021,7 @@
   function cancelarSolicitacao(id){
     if(!window.confirm('Cancelar esta solicitação? Ela não poderá mais ser enviada para aprovação.')) return;
     solComSincronia(id, ['pendente', 'devolvida'], function(sol){
+      if(sol.solicitante !== currentUser){ showToast('Só quem fez a solicitação pode cancelá-la.'); return; }
       sol.status = 'cancelada'; sol.decididoPor = currentUser || '—'; sol.decididoEm = new Date().toISOString();
       solRegistrar(sol, 'Cancelada pelo solicitante');
       logAudit('Cancelou a solicitação de vaga de ' + sol.dados.cargo + ' (' + sol.dados.cliente + ')');
@@ -4974,7 +5033,8 @@
   var solFiltro = null;
   function solFiltroAtual(){
     if(solFiltro) return solFiltro;
-    return podeAprovarVagas() ? 'pendente' : 'todas';
+    var decide = solicitacoesData.some(function(x){ return x.status === 'pendente' && podeDecidirSol(x); });
+    return decide ? 'pendente' : (podeAprovarVagas() ? 'todas' : 'todas');
   }
   function solCasaFiltro(x, f){
     if(f === 'todas') return true;
@@ -4984,7 +5044,7 @@
   function solDetalhesDadosHtml(d){
     var linhas = [
       ['Cliente', d.cliente], ['Cargo', d.cargo], ['Cidade', d.cidade], ['Qtd de vagas', d.qtd],
-      ['Tipo de solicitação', d.tipo], ['Turno', d.turno || '—'], ['Jornada', d.jornada || '—'],
+      ['Tipo de solicitação', d.tipo], ['Macro área', d.macroArea || '—'], ['Turno', d.turno || '—'], ['Jornada', d.jornada || '—'],
       ['Salário', d.salario > 0 ? fmtSalario(d.salario) : '—'],
       ['Assiduidade', fmtSimNao(d.assiduidade) || 'Pendente'], ['Insalubridade', fmtSimNao(d.insalubridade) || 'Pendente'],
       ['Observação', d.obs || '—']
@@ -5039,9 +5099,11 @@
       b.addEventListener('click', function(){ solFiltro = def[0]; renderSolicitacoes(); });
       fbox.appendChild(b);
     });
-    document.getElementById('sol-panel-title').textContent = aprova ? 'Solicitações de todos os perfis' : 'Minhas solicitações';
+    document.getElementById('sol-panel-title').textContent = !aprova ? 'Minhas solicitações' : (ehDiretor() ? 'Solicitações da sua macro área' : 'Solicitações de todas as macro áreas');
     document.getElementById('sol-resumo').textContent = aprova
-      ? 'Como ' + (currentRole ? currentRole.label : '') + ', você aprova, devolve para ajuste ou recusa as solicitações pendentes.'
+      ? (ehDiretor()
+          ? 'Como Diretor(a) da ' + currentMacroArea + ', você aprova, devolve para ajuste ou recusa as solicitações dessa macro área.'
+          : 'Como ' + (currentRole ? currentRole.label : '') + ', você aprova, devolve para ajuste ou recusa as solicitações de qualquer macro área.')
       : 'Acompanhe aqui o andamento dos seus pedidos de vaga. Solicitações devolvidas podem ser editadas e reenviadas.';
 
     tbody.innerHTML = '';
@@ -5063,7 +5125,7 @@
         '<td>' + solEsc(d.cargo) + '</td>' +
         '<td>' + solEsc(d.cidade) + '</td>' +
         '<td class="mono">' + d.qtd + '</td>' +
-        '<td>' + solEsc(d.tipo) + '</td>' +
+        '<td>' + solEsc(d.tipo) + (d.macroArea ? '<div style="font-size:11px;color:var(--text-dim);">' + solEsc(d.macroArea) + '</div>' : '') + '</td>' +
         '<td><span class="pill ' + SOL_COR[sol.status] + '">' + SOL_ROTULO[sol.status] + '</span></td>' +
         '<td></td>';
       tr.addEventListener('click', function(){ abrirDetalheSolicitacao(sol); });
@@ -5076,7 +5138,7 @@
         b.addEventListener('click', function(ev){ ev.stopPropagation(); fn(); });
         td.appendChild(b);
       }
-      if(aprova && sol.status === 'pendente') botao('Revisar', 'var(--teal)', function(){ abrirFormSolicitacao('revisar', sol); });
+      if(podeDecidirSol(sol) && sol.status === 'pendente') botao('Revisar', 'var(--teal)', function(){ abrirFormSolicitacao('revisar', sol); });
       var minha = sol.solicitante === currentUser;
       if(minha && (sol.status === 'pendente' || sol.status === 'devolvida')){
         botao(sol.status === 'devolvida' ? 'Ajustar e reenviar' : 'Editar', null, function(){ abrirFormSolicitacao('editar', sol); });
@@ -5087,10 +5149,11 @@
 
     // contador no menu: aprovadores veem as pendentes; solicitantes, as devolvidas para ajuste
     var badge = document.getElementById('nav-sol-badge');
-    var pend = aprova ? solicitacoesData.filter(function(x){ return x.status === 'pendente'; }).length
-                      : visiveis.filter(function(x){ return x.status === 'devolvida'; }).length;
+    var paraDecidir = solicitacoesData.filter(function(x){ return x.status === 'pendente' && podeDecidirSol(x); }).length;
+    var devolvidas = solicitacoesData.filter(function(x){ return x.status === 'devolvida' && x.solicitante === currentUser; }).length;
+    var pend = paraDecidir + devolvidas;
     if(badge){ badge.textContent = pend; badge.style.display = pend > 0 ? '' : 'none'; }
-    solAtualizarAviso(pend, aprova);
+    solAtualizarAviso(pend, paraDecidir > 0);
   }
 
   // ---- Aviso na tela ao entrar (e quando chega algo novo) ----
@@ -5132,6 +5195,7 @@
       ['Insalubridade', fmtSimNaoPill(v.insalubridade)]
     ];
     if(v.tipoSolicitacao) linhas.push(['Tipo', solEsc(v.tipoSolicitacao)]);
+    if(v.macroArea) linhas.push(['Macro área', solEsc(v.macroArea)]);
     if(v.solicitante) linhas.push(['Solicitada por', solEsc(v.solicitante) + (v.aprovadoPor ? ' · aprovada por ' + solEsc(v.aprovadoPor) : '')]);
     var html = '<div style="display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;padding:2px 0 10px;border-bottom:1px solid var(--line);">';
     linhas.forEach(function(l){ html += '<div style="color:var(--text-dim);">' + l[0] + '</div><div>' + l[1] + '</div>'; });
@@ -5194,9 +5258,9 @@
       var d = new Date(a.ts);
       var dataFmt = isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
       return '<tr><td class="mono" style="white-space:nowrap;">'+dataFmt+'</td>'+
-        '<td>'+a.who+'</td>'+
-        '<td><span class="role-pill">'+a.role+'</span></td>'+
-        '<td>'+a.acao+'</td></tr>';
+        '<td>'+solEsc(a.who)+'</td>'+
+        '<td><span class="role-pill">'+solEsc(a.role)+'</span></td>'+
+        '<td>'+solEsc(a.acao)+'</td></tr>';
     }).join('');
   }
   var interviewsHistoryData = [];
@@ -5268,7 +5332,7 @@
     row.innerHTML =
       '<div class="time-badge">'+iv.time+'</div>'+
       '<div class="candidate-name">'+iv.name+'<div class="mono" style="font-size:11px;color:var(--text-faint);font-weight:400;">'+(iv.telefone||'—')+'</div></div>'+
-      '<div class="candidate-role">'+iv.role+' · '+iv.cidade+'</div>'+
+      '<div class="candidate-role">'+solEsc(iv.role)+' · '+solEsc(iv.cidade)+'</div>'+
       '<span class="pill '+modClass+'" style="flex-shrink:0;">'+modLabel+'</span>'+
       '<div class="interviewer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'+iv.entrevistador+'</div>'+
       '<button type="button" class="kanban-card-delete" title="Excluir entrevista" style="position:static;flex-shrink:0;color:var(--text-faint);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>';
@@ -6359,7 +6423,7 @@
           var rowsSemNinguem = vagasSemNinguem.map(function(v){
             var faltantes = v.qtd - v.hired.length;
             var fechadasAqui = fechadasPorCargoCidade[v.cargo+'::::'+(v.cidade||'—')] || 0;
-            return '<tr><td>'+v.cargo+'</td><td>'+(v.cidade||'—')+'</td><td class="mono" style="color:var(--teal);">'+faltantes+'</td><td class="mono" style="color:var(--amber);">0</td><td class="mono" style="color:var(--text-dim);">'+fechadasAqui+'</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">—</td><td class="mono">—</td><td><span class="pill red">Sem ninguém ainda</span></td></tr>';
+            return '<tr><td>'+solEsc(v.cargo)+'</td><td>'+solEsc(v.cidade||'—')+'</td><td class="mono" style="color:var(--teal);">'+faltantes+'</td><td class="mono" style="color:var(--amber);">0</td><td class="mono" style="color:var(--text-dim);">'+fechadasAqui+'</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">—</td><td class="mono">—</td><td><span class="pill red">Sem ninguém ainda</span></td></tr>';
           }).join('');
 
           rowsHtml = rowsComAndamento + rowsSemNinguem;
@@ -6852,7 +6916,7 @@
         abertas.map(function(v, idx){
           var livres = v.qtd - v.hired.length;
           var destaque = v.cargo === c.cargoPretendido ? ' ★' : '';
-          return '<option value="'+idx+'">'+v.cargo+' — '+v.cliente+' ('+v.cidade+') — '+livres+' vaga(s) livre(s)'+destaque+'</option>';
+          return '<option value="'+idx+'">'+solEsc(v.cargo)+' — '+solEsc(v.cliente)+' ('+solEsc(v.cidade)+') — '+livres+' vaga(s) livre(s)'+destaque+'</option>';
         }).join('');
 
       document.getElementById('cm-designar-confirm').onclick = function(){
@@ -7465,6 +7529,7 @@
     if(typeof s.listasResetAt === 'number') listasResetAt = Math.max(listasResetAt, s.listasResetAt);
     if(s.vagasData) reconciliarVagasAoAplicar(vagasAntes);
     if(s.solicitacoesData || vagasResetAt > 0) reconciliarSolicitacoesAoAplicar(solAntes);
+    vagasData = descartarVagasAntesDoReset(vagasData, vagasResetAt);
     reconciliarListasProtegidas(s, modo, sujosProt, antesProt);
     migrarNomeEntrevistador();
     renderAuditLog();
@@ -7554,7 +7619,13 @@
   function cloudGet(){
     return fetch(CLOUD_DB_URL + '?_ts=' + Date.now(), {cache: 'no-store'}).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.json();
+      return r.json().then(function(j){
+        if(j && typeof j==='object' && j._meta){
+          ['vagasData','clientesData','interviewsData','reprovadosData','talentBankData','interviewsHistoryData','retornoData','custosExameData','auditLog','solicitacoesData'].forEach(function(k){ if(j[k]===undefined) j[k]=[]; });
+          if(j.candidatesData===undefined) j.candidatesData={};
+        }
+        return j;
+      });
     });
   }
   function cloudGetTimestamp(){
@@ -7708,7 +7779,8 @@
   }
   function temItensSujos(){ return itensSujos(collectAppState()).length > 0; }
   function carimbarSujos(){
-    itensSujos(collectAppState()).forEach(function(d){ d.it._u = Date.now() + Math.random(); });
+    window.__stm = window.__stm || {};
+    itensSujos(collectAppState()).forEach(function(d){ var key = d.c.n + '|' + d.k, h = hashProt(d.c, d.it), e = window.__stm[key]; if(e && e.h === h && d.it._u === e.u) return; var u = Date.now() + Math.random(); d.it._u = u; window.__stm[key] = {h:h, u:u}; });
   }
   function colocarItemProt(c, k, it){
     if(c.mapa){ candidatesData[k] = it; return; }
@@ -7750,7 +7822,7 @@
       }
     });
     var foto = fotoDe(collectAppState());
-    COLS_PROT.forEach(function(c){ if(!presentes[c.n]) foto[c.n] = fotoDe(st)[c.n]; });
+    COLS_PROT.forEach(function(c){ if(!presentes[c.n]) foto[c.n] = {}; });
     // devolve o que o usuário alterou/criou e ainda não estava confirmado
     var tombs = {};
     COLS_PROT.forEach(function(c){ if(c.tomb){ var t = {}; (deletedIds[c.tomb] || []).forEach(function(k){ t[k] = true; }); tombs[c.n] = t; } });
@@ -7834,6 +7906,14 @@
     return perdidas;
   }
 
+  // Vaga criada ANTES de um "Zerar vagas/tudo" (por ex. num navegador que estava offline) não volta.
+  function descartarVagasAntesDoReset(lista, resetAt){
+    if(!(resetAt > 0)) return lista;
+    return lista.filter(function(v){
+      var t = v && v.createdAt ? new Date(v.createdAt).getTime() : NaN;
+      return !(isFinite(t) && t < resetAt);
+    });
+  }
   function mergeVagas(cloudArr, localArr, hiredDelSet){
     var hiredDel = {};
     (hiredDelSet||[]).forEach(function(k){ hiredDel[k] = true; });
@@ -7881,7 +7961,7 @@
     (mergedDel.candidates||[]).forEach(function(id){ delete candidatesMerged[id]; });
 
     return {
-      vagasData: filterTombstoned(mergeVagas(cloud.vagasData, local.vagasData, mergedDel.hiredPeople), mergedDel.vagas, vagaId),
+      vagasData: descartarVagasAntesDoReset(filterTombstoned(mergeVagas(cloud.vagasData, local.vagasData, mergedDel.hiredPeople), mergedDel.vagas, vagaId), Math.max(cloud.vagasResetAt||0, local.vagasResetAt||0)),
       clientesData: filterTombstoned(mergeClientes(cloud.clientesData, local.clientesData), mergedDel.clientes, function(c){ return c.nome.toLowerCase(); }),
       candidatesData: candidatesMerged,
       interviewsData: filterTombstoned(mergeArraysByKey(cloud.interviewsData, local.interviewsData, function(i){ return i.id; }), mergedDel.interviews, function(i){ return i.id; }),
@@ -7951,7 +8031,9 @@
 
     function fazerFetchCompleto(){
       setSyncIndicator('syncing', 'Sincronizando...');
+      var gen0 = __gen;
       return cloudGet().then(function(cloud){
+        if(gen0 !== __gen){ cloudSyncBusy = false; setSyncIndicator('ok', 'Sincronizado'); return; }   // resposta velha: houve envio/merge local durante a leitura
         cloud = cloud || {};
         // Vagas que este navegador criou e que sumiram da nuvem (gravação simultânea de outro usuário)
         var reenviar = localTemAlgoQueNuvemNaoTem(cloud);
@@ -7991,7 +8073,11 @@
     });
   }
 
-  function pushToCloud(){
+  var __fila = Promise.resolve();
+  var __gen = 0;
+  function serializar(fn){ var p = __fila.then(function(){ __gen++; return fn(); }, function(){ __gen++; return fn(); }).then(function(r){ __gen++; return r; }, function(e){ __gen++; throw e; }); __fila = p.catch(function(){}); return p; }
+  function pushToCloud(){ return serializar(pushToCloudRaw); }
+  function pushToCloudRaw(){
     setSyncIndicator('syncing', 'Salvando...');
     carimbarSujos();
     var local = collectAppState();
@@ -8141,7 +8227,8 @@
   // está no navegador (pra não perder edições concorrentes de outros usuários), só então
   // aplica a exclusão e sobrescreve a nuvem diretamente (sem merge, senão o item "voltaria"
   // no próximo merge, do mesmo jeito que acontecia no bug do "Zerar tudo").
-  function safeDeleteAndSync(applyDeletion){
+  function safeDeleteAndSync(applyDeletion){ return serializar(function(){ return safeDeleteRaw(applyDeletion); }); }
+  function safeDeleteRaw(applyDeletion){
     setSyncIndicator('syncing', 'Salvando...');
     carimbarSujos();
     return cloudGetTimestamp().then(function(remoteTs){
@@ -8150,18 +8237,19 @@
         // sem precisar buscar tudo de novo.
         applyDeletion();
         renderAllViews();
-        return forceOverwriteCloud();
+        return forceOverwriteRaw();
       }
       return cloudGet().then(function(cloud){
         var merged = buildMergedState(cloud, collectAppState());
         applyAppState(merged, 'merge');
         applyDeletion();
         renderAllViews();
-        return forceOverwriteCloud();
+        return forceOverwriteRaw();
       });
     }).catch(function(err){
       console.error('Erro ao excluir (aplicando localmente e tentando de novo depois):', err);
       applyDeletion();
+      carimbarSujos();
       renderAllViews();
       markPendingChanges();
       saveLocalCache(collectAppState());
@@ -8170,7 +8258,8 @@
     });
   }
 
-  function forceOverwriteCloud(){
+  function forceOverwriteCloud(){ return serializar(forceOverwriteRaw); }
+  function forceOverwriteRaw(){
     setSyncIndicator('syncing', 'Salvando...');
     carimbarSujos();
     var local = collectAppState();
